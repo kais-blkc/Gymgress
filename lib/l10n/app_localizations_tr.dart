@@ -818,9 +818,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ana ekrandaki simge birkaç saniye içinde değişir. Bazı telefonlarda uygulama bir kez kapanabilir, bu normaldir';
 
   @override
-  String get iconClassic => 'Klasik';
-
-  @override
   String get iconDumbbell => 'Dambıl';
 
   @override

@@ -823,9 +823,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The icon on your home screen changes in a few seconds. On some phones the app may close once, that’s normal';
 
   @override
-  String get iconClassic => 'Classic';
-
-  @override
   String get iconDumbbell => 'Dumbbell';
 
   @override

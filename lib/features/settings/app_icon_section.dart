@@ -11,7 +11,6 @@ typedef _Icon = (String key, String asset, String Function(AppLocalizations) nam
 
 /// Ключи совпадают с activity-alias в AndroidManifest и списком в MainActivity.kt.
 final _icons = <_Icon>[
-  ('Classic', 'classic', (l) => l.iconClassic),
   ('Dumbbell', 'dumbbell', (l) => l.iconDumbbell),
   ('Kettlebell', 'kettlebell', (l) => l.iconKettlebell),
   ('ShakerBottle', 'shaker_bottle', (l) => l.iconShaker),

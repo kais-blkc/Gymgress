@@ -1522,12 +1522,6 @@ abstract class AppLocalizations {
   /// **'The icon on your home screen changes in a few seconds. On some phones the app may close once, that’s normal'**
   String get appIconHint;
 
-  /// No description provided for @iconClassic.
-  ///
-  /// In en, this message translates to:
-  /// **'Classic'**
-  String get iconClassic;
-
   /// No description provided for @iconDumbbell.
   ///
   /// In en, this message translates to:

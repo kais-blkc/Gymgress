@@ -829,9 +829,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Иконка на рабочем столе поменяется через пару секунд. На некоторых телефонах приложение один раз закроется — это нормально';
 
   @override
-  String get iconClassic => 'Классика';
-
-  @override
   String get iconDumbbell => 'Гантель';
 
   @override
