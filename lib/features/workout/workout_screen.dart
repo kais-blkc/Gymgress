@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/labels.dart';
+import '../../app/motion.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/db/database.dart';
@@ -219,7 +220,15 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
               ),
             ],
           ),
-          for (final (i, s) in e.sets.indexed) ..._set(e, i, s),
+          AnimatedSize(
+            duration: motion(context),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final (i, s) in e.sets.indexed) ..._set(e, i, s)],
+            ),
+          ),
           if (!future)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -236,7 +245,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     final open = _openSet == s.id;
     final v = valuesOf(s);
     final delta = index < e.previous.length ? improvementOf(v, e.previous[index], t) : null;
-    final fg = open ? Colors.white : c.ink;
+    final fg = open ? c.onAccent : c.ink;
     final step = ref.read(weightStepProvider).value ?? 2.5;
 
     Widget stepper({required String value, required String name, required VoidCallback minus, required VoidCallback plus, required VoidCallback edit}) =>
@@ -245,7 +254,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             decoration: BoxDecoration(color: c.tile, borderRadius: BorderRadius.circular(14)),
             child: Row(
               children: [
-                IconButton(onPressed: minus, tooltip: 'Меньше: $name', icon: const Icon(Icons.remove, size: 20)),
+                Pressable(scale: 0.88, child: IconButton(onPressed: minus, tooltip: 'Меньше: $name', icon: const Icon(Icons.remove, size: 20))),
                 Expanded(
                   child: InkWell(
                     onTap: edit,
@@ -260,7 +269,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                     ),
                   ),
                 ),
-                IconButton(onPressed: plus, tooltip: 'Больше: $name', icon: const Icon(Icons.add, size: 20)),
+                Pressable(scale: 0.88, child: IconButton(onPressed: plus, tooltip: 'Больше: $name', icon: const Icon(Icons.add, size: 20))),
               ],
             ),
           ),
@@ -269,30 +278,36 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     return [
       Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Material(
-          color: open ? c.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+        child: Pressable(scale: 0.98, child: AnimatedContainer(
+          duration: motion(context, 220),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: open ? c.accent : c.accent.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(14),
+          ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
             onTap: () => setState(() => _openSet = open ? null : s.id),
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
-                  SizedBox(width: 20, child: Text('${index + 1}', style: TextStyle(fontSize: 14, color: open ? Colors.white : c.mute))),
+                  SizedBox(width: 20, child: Text('${index + 1}', style: TextStyle(fontSize: 14, color: open ? c.onAccent : c.mute))),
                   const SizedBox(width: 8),
                   Expanded(child: Text(formatSet(v, t), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: fg))),
                   if (delta != null) ...[
-                    Icon(Icons.arrow_upward, size: 14, color: open ? Colors.white : c.good),
+                    Icon(Icons.arrow_upward, size: 14, color: open ? c.onAccent : c.good),
                     const SizedBox(width: 4),
-                    Text(delta, style: TextStyle(fontSize: 13, color: open ? Colors.white : c.good)),
+                    Text(delta, style: TextStyle(fontSize: 13, color: open ? c.onAccent : c.good)),
                   ],
                 ],
               ),
             ),
-          ),
-        ),
+          )),
+        )),
       ),
       if (open) ...[
         Padding(

@@ -30,11 +30,15 @@ class _GymgressAppState extends ConsumerState<GymgressApp> {
 
   @override
   Widget build(BuildContext context) {
+    Color? color(String key) => ref.watch(colorSettingProvider(key)).value;
+    final accent = color(accentSettingKey);
     return MaterialApp.router(
       title: 'Gymgress',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(Brightness.light, accent: accent, bg: color(lightBgSettingKey)),
+      darkTheme: buildTheme(Brightness.dark, accent: accent, bg: color(darkBgSettingKey)),
+      themeAnimationDuration: const Duration(milliseconds: 300),
+      themeAnimationCurve: Curves.easeInOutCubic,
       themeMode: ref.watch(themeModeProvider).value ?? ThemeMode.system,
       routerConfig: _router,
     );

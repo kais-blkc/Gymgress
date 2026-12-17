@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/segmented.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
 import 'backup_section.dart';
+import 'appearance_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -43,6 +45,7 @@ class SettingsScreen extends ConsumerWidget {
             current: ref.watch(restSecondsProvider).value ?? 120,
             onPick: (v) => save(restSettingKey, '$v'),
           ),
+          const AppearanceSection(),
           const BackupSection(),
         ],
       ),
@@ -73,38 +76,7 @@ class _Segments<T> extends StatelessWidget {
         children: [
           Text(title, style: TextStyle(fontSize: 14, color: c.mute)),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: c.tile,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Row(
-              children: [
-                for (final (value, label) in options)
-                  Expanded(
-                    child: Semantics(
-                      selected: value == current,
-                      child: TextButton(
-                        onPressed: () => onPick(value),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                          padding: EdgeInsets.zero,
-                          backgroundColor: value == current ? c.bg : Colors.transparent,
-                          foregroundColor: value == current ? c.ink : c.mute,
-                          textStyle: const TextStyle(
-                            fontFamily: 'Onest',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        child: Text(label),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          Segmented<T>(options: options, value: current, onChanged: onPick),
         ],
       ),
     );

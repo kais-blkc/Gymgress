@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/labels.dart';
+import '../../app/motion.dart';
+import '../../app/segmented.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/db/database.dart';
@@ -25,6 +27,9 @@ class PlanDayScreen extends ConsumerStatefulWidget {
 }
 
 class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
+  /// Ключ сохраняет переключатель при смене разметки, иначе плашка не доедет.
+  final _scopeKey = GlobalKey();
+
   /// null = пользователь ещё не трогал переключатель.
   bool? _onlyPicked;
 
@@ -54,39 +59,24 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
               : entry.only != null
                   ? 'На $date этот день изменён отдельно, правки отсюда туда не попадут.'
                   : null;
-          Widget segment(bool value, String label) => Expanded(
-            child: Semantics(
-              selected: onlyMode == value,
-              child: TextButton(
-                onPressed: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  setState(() => _onlyPicked = value);
-                },
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(44),
-                  padding: EdgeInsets.zero,
-                  backgroundColor: onlyMode == value ? c.accent : Colors.transparent,
-                  foregroundColor: onlyMode == value ? Colors.white : c.mute,
-                  textStyle: const TextStyle(fontFamily: 'Onest', fontSize: 14, fontWeight: FontWeight.w500),
-                ),
-                child: Text(label),
-              ),
-            ),
-          );
           final scope = Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: c.tile, borderRadius: BorderRadius.circular(24)),
-                  child: Row(
-                    children: [
-                      segment(false, 'Каждую неделю'),
-                      segment(true, isNextWeek ? 'Только следующую' : 'Только эту'),
-                    ],
-                  ),
+                Segmented<bool>(
+                  key: _scopeKey,
+                  accent: true,
+                  height: 44,
+                  options: [
+                    (false, 'Каждую неделю'),
+                    (true, isNextWeek ? 'Только следующую' : 'Только эту'),
+                  ],
+                  value: onlyMode,
+                  onChanged: (v) {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    setState(() => _onlyPicked = v);
+                  },
                 ),
                 if (hint != null)
                   Padding(
@@ -252,7 +242,7 @@ class _Row extends ConsumerWidget {
           IconTile(item.exercise.equipment.icon),
           const SizedBox(width: 12),
           Expanded(
-            child: InkWell(
+            child: Pressable(scale: 0.98, child: InkWell(
               onTap: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -272,7 +262,7 @@ class _Row extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
+            )),
           ),
           IconButton(
             tooltip: 'Убрать упражнение',

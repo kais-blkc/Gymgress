@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/labels.dart';
+import '../../app/motion.dart';
+import '../../app/segmented.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/progress.dart';
@@ -59,30 +61,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           return ListView(
             padding: const EdgeInsets.only(bottom: 24),
             children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: c.tile, borderRadius: BorderRadius.circular(24)),
-                child: Row(
-                  children: [
-                    for (final p in ProgressPeriod.values)
-                      Expanded(
-                        child: Semantics(
-                          selected: p == _period,
-                          child: TextButton(
-                            onPressed: () => setState(() => _period = p),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size.fromHeight(44),
-                              padding: EdgeInsets.zero,
-                              backgroundColor: p == _period ? c.bg : Colors.transparent,
-                              foregroundColor: p == _period ? c.ink : c.mute,
-                              textStyle: const TextStyle(fontFamily: 'Onest', fontSize: 14, fontWeight: FontWeight.w500),
-                            ),
-                            child: Text(_labels[p]!),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+              Segmented<ProgressPeriod>(
+                options: [for (final p in ProgressPeriod.values) (p, _labels[p]!)],
+                value: _period,
+                onChanged: (p) => setState(() => _period = p),
               ),
               const SizedBox(height: 14),
               Row(
@@ -114,7 +96,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     children: [
                       for (final (i, v) in s.bars.indexed)
                         Expanded(
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: motion(context, 420),
+                            curve: Curves.easeOutCubic,
                             margin: EdgeInsets.only(left: i == 0 ? 0 : (s.bars.length > 4 ? 6 : 14)),
                             height: top == 0 ? 4 : max(4, v / top * 140),
                             decoration: BoxDecoration(
@@ -144,7 +128,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   child: Text('За этот период записей нет', style: TextStyle(fontSize: 15, color: c.mute)),
                 ),
               for (final h in s.exercises)
-                InkWell(
+                Pressable(scale: 0.98, child: InkWell(
                   onTap: () => context.push('/progress/${h.exercise.id}'),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 64),
@@ -176,7 +160,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                       ],
                     ),
                   ),
-                ),
+                )),
             ],
           );
         },

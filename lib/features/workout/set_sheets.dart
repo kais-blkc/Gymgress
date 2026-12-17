@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../app/motion.dart';
 import '../../app/widgets.dart';
 import '../../data/db/database.dart';
 import '../../data/summary.dart';
@@ -84,7 +85,7 @@ class _KeypadState extends State<_Keypad> {
                   Expanded(
                     child: keys[row * 3 + col].isEmpty
                         ? const SizedBox(height: 56)
-                        : TextButton(
+                        : Pressable(scale: 0.93, child: TextButton(
                             onPressed: () => _tap(keys[row * 3 + col]),
                             style: TextButton.styleFrom(
                               minimumSize: const Size.fromHeight(56),
@@ -94,7 +95,7 @@ class _KeypadState extends State<_Keypad> {
                               textStyle: const TextStyle(fontFamily: 'Onest', fontSize: 24, fontWeight: FontWeight.w500),
                             ),
                             child: Text(keys[row * 3 + col]),
-                          ),
+                          )),
                   ),
                 ],
               ],
@@ -145,7 +146,7 @@ class _FirstSetState extends State<_FirstSet> {
       padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
-          IconButton(onPressed: minus, tooltip: 'Меньше', icon: const Icon(Icons.remove), style: style),
+          Pressable(scale: 0.88, child: IconButton(onPressed: minus, tooltip: 'Меньше', icon: const Icon(Icons.remove), style: style)),
           Expanded(
             child: InkWell(
               onTap: edit,
@@ -162,7 +163,7 @@ class _FirstSetState extends State<_FirstSet> {
               ),
             ),
           ),
-          IconButton(onPressed: plus, tooltip: 'Больше', icon: const Icon(Icons.add), style: style),
+          Pressable(scale: 0.88, child: IconButton(onPressed: plus, tooltip: 'Больше', icon: const Icon(Icons.add), style: style)),
         ],
       ),
     );

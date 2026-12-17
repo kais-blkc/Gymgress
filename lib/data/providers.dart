@@ -53,6 +53,17 @@ final logProvider = StreamProvider.autoDispose<List<LoggedDay>>(
 const themeSettingKey = 'theme';
 const weightStepSettingKey = 'weight_step';
 const restSettingKey = 'rest_seconds';
+const accentSettingKey = 'accent';
+const darkBgSettingKey = 'bg_dark';
+const lightBgSettingKey = 'bg_light';
+
+/// Цвет из настроек в виде ARGB hex; null = цвет по умолчанию.
+final colorSettingProvider = StreamProvider.family<Color?, String>(
+  (ref, key) => ref.watch(databaseProvider).watchSetting(key).map((v) {
+    final argb = int.tryParse(v ?? '', radix: 16);
+    return argb == null ? null : Color(argb);
+  }),
+);
 
 final themeModeProvider = StreamProvider<ThemeMode>(
   (ref) => ref
@@ -73,4 +84,8 @@ final restSecondsProvider = StreamProvider<int>(
       .watch(databaseProvider)
       .watchSetting(restSettingKey)
       .map((v) => int.tryParse(v ?? '') ?? 120),
+);
+
+final isFreshProvider = StreamProvider<bool>(
+  (ref) => ref.watch(repositoryProvider).watchIsFresh(),
 );

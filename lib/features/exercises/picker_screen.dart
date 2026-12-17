@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/labels.dart';
+import '../../app/motion.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/db/database.dart';
@@ -139,11 +140,17 @@ class _ExerciseRow extends StatelessWidget {
     final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Material(
-        color: selected ? c.tile : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+      child: Pressable(scale: 0.98, child: AnimatedContainer(
+        duration: motion(context, 220),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          color: selected ? c.tile : c.tile.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(16),
+        ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -161,15 +168,20 @@ class _ExerciseRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: selected ? c.accent : c.line,
+                AnimatedSwitcher(
+                  duration: motion(context, 220),
+                  transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+                  child: Icon(
+                    selected ? Icons.check_circle : Icons.circle_outlined,
+                    key: ValueKey(selected),
+                    color: selected ? c.accent : c.line,
+                  ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
+        )),
+      )),
     );
   }
 }

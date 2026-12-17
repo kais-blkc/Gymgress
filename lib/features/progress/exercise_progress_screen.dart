@@ -57,9 +57,9 @@ class ExerciseProgressScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 16, color: accent ? Colors.white : c.mute),
+                Icon(icon, size: 16, color: accent ? c.onAccent : c.mute),
                 const SizedBox(width: 6),
-                Flexible(child: Text(label, style: TextStyle(fontSize: 13, color: accent ? Colors.white : c.mute))),
+                Flexible(child: Text(label, style: TextStyle(fontSize: 13, color: accent ? c.onAccent : c.mute))),
               ],
             ),
             const SizedBox(height: 6),
@@ -67,7 +67,7 @@ class ExerciseProgressScreen extends ConsumerWidget {
               height: 32,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: accent ? Colors.white : color)),
+                child: Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: accent ? c.onAccent : color)),
               ),
             ),
           ],
@@ -113,11 +113,17 @@ class ExerciseProgressScreen extends ConsumerWidget {
           else ...[
             SizedBox(
               height: 160,
-              child: CustomPaint(
-                painter: _LinePainter(
-                  values: [for (final d in recent) _valueOf(h.bestOf(d), t)],
-                  tracking: t,
-                  colors: c,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: motion(context, 700),
+                curve: Curves.easeOutCubic,
+                builder: (_, reveal, _) => CustomPaint(
+                  painter: _LinePainter(
+                    values: [for (final d in recent) _valueOf(h.bestOf(d), t)],
+                    tracking: t,
+                    colors: c,
+                    reveal: reveal,
+                  ),
                 ),
               ),
             ),
@@ -164,7 +170,15 @@ class ExerciseProgressScreen extends ConsumerWidget {
 }
 
 class _LinePainter extends CustomPainter {
-  const _LinePainter({required this.values, required this.tracking, required this.colors});
+  const _LinePainter({
+    required this.values,
+    required this.tracking,
+    required this.colors,
+    required this.reveal,
+  });
+
+  /// Доля графика, уже показанная анимацией появления: 0..1.
+  final double reveal;
 
   final List<double> values;
   final TrackingType tracking;
@@ -198,6 +212,8 @@ class _LinePainter extends CustomPainter {
       text.dispose();
     }
 
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(-8, -8, 8 + (right + 8) * reveal, size.height + 16));
     final path = Path()..moveTo(x(0), y(values[0]));
     for (var i = 1; i < values.length; i++) {
       path.lineTo(x(i), y(values[i]));
@@ -223,9 +239,10 @@ class _LinePainter extends CustomPainter {
           ..strokeWidth = 2,
       );
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_LinePainter old) =>
-      old.values.join(',') != values.join(',') || old.colors != colors || old.tracking != tracking;
+      old.reveal != reveal || old.values.join(',') != values.join(',') || old.colors != colors || old.tracking != tracking;
 }

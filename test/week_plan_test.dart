@@ -227,4 +227,54 @@ void main() {
     expect(await upgraded.select(upgraded.dayOverrides).get(), isEmpty);
     expect(await upgraded.select(upgraded.planSnapshots).get(), isEmpty);
   });
+
+  group('статусы дней на главном', () {
+    Future<DayStatus> statusOn(DateTime date) async {
+      final monday = DateTime(date.year, date.month, date.day - date.weekday + 1);
+      return (await repo.watchWeek(monday).first)[date.weekday - 1].status;
+    }
+
+    test('без единой записи пропусков нет', () async {
+      expect(await statusOn(lastThu), DayStatus.none);
+    });
+
+    test('тренировочный день без подходов после первой записи — пропущен', () async {
+      await repo.addSet(DateTime(2026, 12, 3), 1, set);
+      expect(await statusOn(lastThu), DayStatus.missed);
+    });
+
+    test('до первой записи, в день отдыха, сегодня и в будущем — не пропущен', () async {
+      await repo.addSet(lastThu, 1, set);
+      expect(await statusOn(DateTime(2026, 12, 3)), DayStatus.none);
+      expect(await statusOn(DateTime(2026, 12, 15)), DayStatus.none);
+      expect(await statusOn(thu), DayStatus.none);
+      expect(await statusOn(nextThu), DayStatus.none);
+    });
+
+    test('сегодня: начата, после «Завершить» — готова', () async {
+      await repo.addSet(thu, 1, set);
+      expect(await statusOn(thu), DayStatus.started);
+      await repo.finish((await repo.loadDay(thu)).session!.id);
+      expect(await statusOn(thu), DayStatus.done);
+    });
+
+    test('прошедший день с подходами готов и без «Завершить»', () async {
+      await repo.addSet(lastThu, 1, set);
+      expect(await statusOn(lastThu), DayStatus.done);
+    });
+  });
+
+  group('пустое приложение', () {
+    test('план есть — не пустое', () async {
+      expect(await repo.watchIsFresh().first, false);
+    });
+
+    test('ни плана, ни записей — пустое, запись это меняет', () async {
+      await repo.setRest(4, true);
+      expect(await repo.watchIsFresh().first, true);
+      await repo.addSet(thu, 1, set);
+      expect(await repo.watchIsFresh().first, false);
+    });
+  });
+
 }

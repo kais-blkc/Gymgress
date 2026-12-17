@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../app/motion.dart';
 import '../../data/backup.dart';
 import '../../data/providers.dart';
 import '../../data/workout_repository.dart';
@@ -85,7 +86,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget row(IconData icon, String title, String subtitle, VoidCallback onTap) => InkWell(
+    Widget row(IconData icon, String title, String subtitle, VoidCallback onTap) => Pressable(scale: 0.98, child: InkWell(
       onTap: _busy ? null : onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 64),
@@ -108,7 +109,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           ],
         ),
       ),
-    );
+    ));
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 24),
       child: Column(

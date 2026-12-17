@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/labels.dart';
+import '../../app/motion.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
@@ -46,7 +47,7 @@ class PlanScreen extends ConsumerWidget {
               child: ListView(
                 children: [
                   for (final (d, changed) in [for (final x in days) (x.only ?? x.every, x.only != null)])
-                    InkWell(
+                    Pressable(scale: 0.98, child: InkWell(
                       onTap: () => context.push('/plan/${d.day.weekday}?week=$key'),
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 64),
@@ -95,7 +96,7 @@ class PlanScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                    ),
+                    )),
                 ],
               ),
             ),

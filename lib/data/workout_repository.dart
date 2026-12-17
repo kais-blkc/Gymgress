@@ -90,8 +90,22 @@ typedef LoggedDay = ({
   List<({Exercise exercise, List<SetValues> sets})> exercises,
 });
 
+enum DayStatus {
+  none,
+
+  /// Сегодня: подходы есть, «Завершить» ещё не нажато.
+  started,
+
+  /// Есть подходы: день прошёл или тренировка завершена.
+  done,
+
+  /// Тренировочный день прошёл без единого подхода.
+  missed,
+}
+
 class WeekDaySummary {
   const WeekDaySummary({
+    required this.status,
     required this.date,
     required this.title,
     required this.isRest,
@@ -99,6 +113,8 @@ class WeekDaySummary {
     required this.setCount,
     required this.changed,
   });
+
+  final DayStatus status;
 
   /// День изменён только на эту дату.
   final bool changed;
@@ -726,12 +742,33 @@ class WorkoutRepository {
 
   Stream<List<WeekDaySummary>> watchWeek(DateTime monday) => _watch(() async {
     final result = <WeekDaySummary>[];
+    final today = _today;
+    // Пропуски считаем только с первой записанной тренировки.
+    final first = (await db.customSelect('''
+      SELECT MIN(s.day) AS day FROM sessions s
+      JOIN session_exercises se ON se.session_id = s.id
+      JOIN workout_sets w ON w.session_exercise_id = se.id
+      ''').getSingle()).read<String?>('day');
     for (var i = 0; i < 7; i++) {
       final date = DateTime(monday.year, monday.month, monday.day + i);
       final view = await loadDay(date);
       final rest = view.session == null && view.sourceWeekday == null;
+      final DayStatus status;
+      if (view.setCount > 0) {
+        status = date == today && view.session?.finishedAt == null
+            ? DayStatus.started
+            : DayStatus.done;
+      } else if (!rest &&
+          date.isBefore(today) &&
+          first != null &&
+          dayKey(date).compareTo(first) > 0) {
+        status = DayStatus.missed;
+      } else {
+        status = DayStatus.none;
+      }
       result.add(
         WeekDaySummary(
+          status: status,
           date: date,
           title: rest ? 'Отдых' : (view.name ?? 'Тренировка'),
           isRest: rest,
@@ -742,5 +779,15 @@ class WorkoutRepository {
       );
     }
     return result;
+  });
+
+  /// true = в приложении ещё ничего нет: ни плана, ни записей.
+  Stream<bool> watchIsFresh() => _watch(() async {
+    final row = await db.customSelect('''
+      SELECT EXISTS (SELECT 1 FROM program_days WHERE is_rest = 0)
+          OR EXISTS (SELECT 1 FROM day_overrides)
+          OR EXISTS (SELECT 1 FROM sessions) AS used
+      ''').getSingle();
+    return !row.read<bool>('used');
   });
 }

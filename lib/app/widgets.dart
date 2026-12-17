@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
 import 'theme.dart';
 
 /// Круглая кнопка 44×44 из макетов.
@@ -21,7 +22,7 @@ class RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return IconButton(
+    return Pressable(scale: 0.9, child: IconButton(
       onPressed: onPressed,
       tooltip: label,
       icon: Icon(icon, size: 22),
@@ -30,7 +31,7 @@ class RoundIconButton extends StatelessWidget {
         backgroundColor: filled ? c.tile : Colors.transparent,
         foregroundColor: filled ? c.ink : c.accentText,
       ),
-    );
+    ));
   }
 }
 
@@ -94,13 +95,13 @@ class PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return FilledButton(
+    return Pressable(scale: 0.97, enabled: onPressed != null, child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         backgroundColor: accent ? c.accent : c.tile,
-        foregroundColor: accent ? Colors.white : (accentText ? c.accentText : c.ink),
+        foregroundColor: accent ? c.onAccent : (accentText ? c.accentText : c.ink),
         disabledBackgroundColor: c.tile,
         disabledForegroundColor: c.mute,
         textStyle: const TextStyle(
@@ -116,7 +117,7 @@ class PillButton extends StatelessWidget {
           Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -138,13 +139,13 @@ class SelectChip extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       selected: selected,
-      child: TextButton(
+      child: Pressable(scale: 0.94, child: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           backgroundColor: selected ? c.accent : c.tile,
-          foregroundColor: selected ? Colors.white : c.ink,
+          foregroundColor: selected ? c.onAccent : c.ink,
           textStyle: const TextStyle(
             fontFamily: 'Onest',
             fontSize: 14,
@@ -152,7 +153,7 @@ class SelectChip extends StatelessWidget {
           ),
         ),
         child: Text(label),
-      ),
+      )),
     );
   }
 }

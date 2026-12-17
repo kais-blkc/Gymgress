@@ -58,7 +58,7 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
       final t = ref.read(restTimerProvider);
       final over = t != null && !t.end.isAfter(DateTime.now());
       if (over && !_buzzed) HapticFeedback.vibrate();
@@ -95,7 +95,7 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
                 fit: StackFit.expand,
                 children: [
                   CircularProgressIndicator(
-                    value: (left / total).clamp(0, 1).toDouble(),
+                    value: (leftMs / (total * 1000)).clamp(0, 1).toDouble(),
                     strokeWidth: 10,
                     strokeCap: StrokeCap.round,
                     color: c.accent,
