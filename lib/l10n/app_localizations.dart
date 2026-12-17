@@ -1509,6 +1509,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the gear at the top. There you can change the theme, colors, language, weight step and rest time, and save a backup of your workouts'**
   String get tipSettingsText;
+
+  /// No description provided for @appIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get appIcon;
+
+  /// No description provided for @appIconHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The icon on your home screen changes in a few seconds. On some phones the app may close once, that’s normal'**
+  String get appIconHint;
+
+  /// No description provided for @iconClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get iconClassic;
+
+  /// No description provided for @iconDumbbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell'**
+  String get iconDumbbell;
+
+  /// No description provided for @iconKettlebell.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell'**
+  String get iconKettlebell;
+
+  /// No description provided for @iconShaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaker'**
+  String get iconShaker;
+
+  /// No description provided for @iconProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get iconProgress;
+
+  /// No description provided for @iconChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get iconChecklist;
+
+  /// No description provided for @iconAthlete.
+  ///
+  /// In en, this message translates to:
+  /// **'Athlete'**
+  String get iconAthlete;
 }
 
 class _AppLocalizationsDelegate

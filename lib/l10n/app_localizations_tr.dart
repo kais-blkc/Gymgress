@@ -809,4 +809,32 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tipSettingsText =>
       'Üstteki dişliye dokun. Temayı, renkleri, dili, ağırlık adımını ve dinlenme süresini değiştirebilir, antrenmanlarının yedeğini alabilirsin';
+
+  @override
+  String get appIcon => 'Uygulama simgesi';
+
+  @override
+  String get appIconHint =>
+      'Ana ekrandaki simge birkaç saniye içinde değişir. Bazı telefonlarda uygulama bir kez kapanabilir, bu normaldir';
+
+  @override
+  String get iconClassic => 'Klasik';
+
+  @override
+  String get iconDumbbell => 'Dambıl';
+
+  @override
+  String get iconKettlebell => 'Kettlebell';
+
+  @override
+  String get iconShaker => 'Shaker';
+
+  @override
+  String get iconProgress => 'İlerleme';
+
+  @override
+  String get iconChecklist => 'Kontrol listesi';
+
+  @override
+  String get iconAthlete => 'Atlet';
 }

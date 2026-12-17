@@ -233,5 +233,14 @@
   "tipProgressTitle": "Gelişimini izle",
   "tipProgressText": "Alttaki “İlerleme” düğmesi. Örneğin: 40 kg’dı, şimdi 50 kg",
   "tipSettingsTitle": "Kendine göre ayarla",
-  "tipSettingsText": "Üstteki dişliye dokun. Temayı, renkleri, dili, ağırlık adımını ve dinlenme süresini değiştirebilir, antrenmanlarının yedeğini alabilirsin"
+  "tipSettingsText": "Üstteki dişliye dokun. Temayı, renkleri, dili, ağırlık adımını ve dinlenme süresini değiştirebilir, antrenmanlarının yedeğini alabilirsin",
+  "appIcon": "Uygulama simgesi",
+  "appIconHint": "Ana ekrandaki simge birkaç saniye içinde değişir. Bazı telefonlarda uygulama bir kez kapanabilir, bu normaldir",
+  "iconClassic": "Klasik",
+  "iconDumbbell": "Dambıl",
+  "iconKettlebell": "Kettlebell",
+  "iconShaker": "Shaker",
+  "iconProgress": "İlerleme",
+  "iconChecklist": "Kontrol listesi",
+  "iconAthlete": "Atlet"
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_dumbbell_bg">#292B36</color>
+    <color name="ic_kettlebell_bg">#323340</color>
+    <color name="ic_shaker_bottle_bg">#393B4A</color>
+    <color name="ic_progress_chart_bg">#2A2B38</color>
+    <color name="ic_checklist_bg">#303240</color>
+    <color name="ic_athlete_bg">#393C4C</color>
+</resources>

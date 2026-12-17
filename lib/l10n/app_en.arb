@@ -453,5 +453,14 @@
   "tipProgressTitle": "Watch yourself grow",
   "tipProgressText": "The “Progress” button at the bottom. For example: it was 40 kg, now it’s 50 kg",
   "tipSettingsTitle": "Make it yours",
-  "tipSettingsText": "Tap the gear at the top. There you can change the theme, colors, language, weight step and rest time, and save a backup of your workouts"
+  "tipSettingsText": "Tap the gear at the top. There you can change the theme, colors, language, weight step and rest time, and save a backup of your workouts",
+  "appIcon": "App icon",
+  "appIconHint": "The icon on your home screen changes in a few seconds. On some phones the app may close once, that’s normal",
+  "iconClassic": "Classic",
+  "iconDumbbell": "Dumbbell",
+  "iconKettlebell": "Kettlebell",
+  "iconShaker": "Shaker",
+  "iconProgress": "Progress",
+  "iconChecklist": "Checklist",
+  "iconAthlete": "Athlete"
 }

@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
 import 'backup_section.dart';
+import 'app_icon_section.dart';
 import 'appearance_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -63,6 +64,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           const AppearanceSection(),
+          const AppIconSection(),
           const BackupSection(),
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 20, 0, 28),

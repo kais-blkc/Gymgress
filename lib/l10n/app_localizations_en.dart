@@ -814,4 +814,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tipSettingsText =>
       'Tap the gear at the top. There you can change the theme, colors, language, weight step and rest time, and save a backup of your workouts';
+
+  @override
+  String get appIcon => 'App icon';
+
+  @override
+  String get appIconHint =>
+      'The icon on your home screen changes in a few seconds. On some phones the app may close once, that’s normal';
+
+  @override
+  String get iconClassic => 'Classic';
+
+  @override
+  String get iconDumbbell => 'Dumbbell';
+
+  @override
+  String get iconKettlebell => 'Kettlebell';
+
+  @override
+  String get iconShaker => 'Shaker';
+
+  @override
+  String get iconProgress => 'Progress';
+
+  @override
+  String get iconChecklist => 'Checklist';
+
+  @override
+  String get iconAthlete => 'Athlete';
 }

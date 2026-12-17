@@ -820,4 +820,32 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get tipSettingsText =>
       'Нажми на шестерёнку сверху. Там можно поменять тему, цвета, язык, шаг веса и время отдыха, а ещё сохранить копию своих тренировок';
+
+  @override
+  String get appIcon => 'Иконка приложения';
+
+  @override
+  String get appIconHint =>
+      'Иконка на рабочем столе поменяется через пару секунд. На некоторых телефонах приложение один раз закроется — это нормально';
+
+  @override
+  String get iconClassic => 'Классика';
+
+  @override
+  String get iconDumbbell => 'Гантель';
+
+  @override
+  String get iconKettlebell => 'Гиря';
+
+  @override
+  String get iconShaker => 'Шейкер';
+
+  @override
+  String get iconProgress => 'Прогресс';
+
+  @override
+  String get iconChecklist => 'Чек-лист';
+
+  @override
+  String get iconAthlete => 'Атлет';
 }
