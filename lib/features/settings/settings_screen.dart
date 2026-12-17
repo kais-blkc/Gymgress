@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
+import 'backup_section.dart';
 
-/// Единицы и бэкап добавятся на этапе полировки.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -43,6 +43,7 @@ class SettingsScreen extends ConsumerWidget {
             current: ref.watch(restSecondsProvider).value ?? 120,
             onPick: (v) => save(restSettingKey, '$v'),
           ),
+          const BackupSection(),
         ],
       ),
     );
