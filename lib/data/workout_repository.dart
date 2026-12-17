@@ -64,6 +64,13 @@ class PlanDay {
   final List<PlannedExercise> exercises;
 }
 
+/// Записанная тренировка: только упражнения, в которых есть подходы.
+typedef LoggedDay = ({
+  DateTime day,
+  String? name,
+  List<({Exercise exercise, List<SetValues> sets})> exercises,
+});
+
 class WeekDaySummary {
   const WeekDaySummary({
     required this.date,
@@ -492,6 +499,48 @@ class WorkoutRepository {
       days.last.sets.add(valuesOf(r.readTable(db.workoutSets)));
     }
     return byExercise.values.toList();
+  });
+
+  /// Все тренировки с подходами, по возрастанию даты, упражнения в порядке тренировки.
+  Stream<List<LoggedDay>> watchLog() => _watch(() async {
+    final rows =
+        await (db.select(db.workoutSets).join([
+                innerJoin(
+                  db.sessionExercises,
+                  db.sessionExercises.id.equalsExp(db.workoutSets.sessionExerciseId),
+                ),
+                innerJoin(
+                  db.sessions,
+                  db.sessions.id.equalsExp(db.sessionExercises.sessionId),
+                ),
+                innerJoin(
+                  db.exercises,
+                  db.exercises.id.equalsExp(db.sessionExercises.exerciseId),
+                ),
+              ])
+              ..orderBy([
+                OrderingTerm.asc(db.sessions.day),
+                OrderingTerm.asc(db.sessionExercises.position),
+                OrderingTerm.asc(db.sessionExercises.id),
+                OrderingTerm.asc(db.workoutSets.position),
+                OrderingTerm.asc(db.workoutSets.id),
+              ]))
+            .get();
+    final log = <LoggedDay>[];
+    for (final r in rows) {
+      final session = r.readTable(db.sessions);
+      final exercise = r.readTable(db.exercises);
+      final day = DateTime.parse(session.day);
+      if (log.isEmpty || log.last.day != day) {
+        log.add((day: day, name: session.name, exercises: []));
+      }
+      final list = log.last.exercises;
+      if (list.isEmpty || list.last.exercise.id != exercise.id) {
+        list.add((exercise: exercise, sets: <SetValues>[]));
+      }
+      list.last.sets.add(valuesOf(r.readTable(db.workoutSets)));
+    }
+    return log;
   });
 
   // ── Неделя ──────────────────────────────────────────────────────────────

@@ -89,7 +89,19 @@ class FinishScreen extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: PillButton(label: 'Готово', onPressed: () => context.go('/')),
+                child: Row(
+                  children: [
+                    Expanded(child: PillButton(label: 'Готово', accent: false, onPressed: () => context.go('/'))),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: PillButton(
+                        label: 'Экспорт в ИИ',
+                        icon: Icons.auto_awesome_outlined,
+                        onPressed: () => context.push('/export?day=$day'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           );

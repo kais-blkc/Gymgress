@@ -39,6 +39,10 @@ final historyProvider = StreamProvider.autoDispose<List<ExerciseHistory>>(
   (ref) => ref.watch(repositoryProvider).watchHistory(),
 );
 
+final logProvider = StreamProvider.autoDispose<List<LoggedDay>>(
+  (ref) => ref.watch(repositoryProvider).watchLog(),
+);
+
 const themeSettingKey = 'theme';
 const weightStepSettingKey = 'weight_step';
 const restSettingKey = 'rest_seconds';

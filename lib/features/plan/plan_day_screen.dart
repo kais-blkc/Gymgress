@@ -11,17 +11,6 @@ import '../../data/providers.dart';
 import '../../data/workout_repository.dart';
 import 'plan_screen.dart';
 
-String? targetLabel(ProgramExercise e) {
-  final reps = switch ((e.targetRepsMin, e.targetRepsMax)) {
-    (null, null) => null,
-    (final a?, null) => '$a',
-    (null, final b?) => '$b',
-    (final a?, final b?) => a == b ? '$a' : '$a–$b',
-  };
-  if (e.targetSets == null) return reps;
-  return reps == null ? setsCount(e.targetSets!) : '${e.targetSets} × $reps';
-}
-
 class PlanDayScreen extends ConsumerStatefulWidget {
   const PlanDayScreen({super.key, required this.weekday});
 

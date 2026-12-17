@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/exercises/new_exercise_screen.dart';
 import '../features/exercises/picker_screen.dart';
-import '../features/placeholder/placeholder_screen.dart';
+import '../features/export/export_screen.dart';
 import '../features/plan/plan_day_screen.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/progress/exercise_progress_screen.dart';
@@ -13,11 +13,6 @@ import '../features/workout/finish_screen.dart';
 import '../features/workout/workout_screen.dart';
 
 GoRouter buildRouter() {
-  GoRoute stub(String path, String title, int stage) => GoRoute(
-    path: path,
-    builder: (_, _) => PlaceholderScreen(title: title, stage: stage),
-  );
-
   return GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const WeekScreen()),
@@ -45,7 +40,10 @@ GoRouter buildRouter() {
           exerciseId: int.parse(s.pathParameters['exerciseId']!),
         ),
       ),
-      stub('/export', 'Экспорт в ИИ', 5),
+      GoRoute(
+        path: '/export',
+        builder: (_, s) => ExportScreen(day: s.uri.queryParameters['day']),
+      ),
     ],
   );
 }

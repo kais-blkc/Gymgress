@@ -47,3 +47,14 @@ String plural(int n, String one, String few, String many) {
 String exercisesCount(int n) =>
     '$n ${plural(n, 'упражнение', 'упражнения', 'упражнений')}';
 String setsCount(int n) => '$n ${plural(n, 'подход', 'подхода', 'подходов')}';
+
+String? targetLabel(ProgramExercise e) {
+  final reps = switch ((e.targetRepsMin, e.targetRepsMax)) {
+    (null, null) => null,
+    (final a?, null) => '$a',
+    (null, final b?) => '$b',
+    (final a?, final b?) => a == b ? '$a' : '$a–$b',
+  };
+  if (e.targetSets == null) return reps;
+  return reps == null ? setsCount(e.targetSets!) : '${e.targetSets} × $reps';
+}
