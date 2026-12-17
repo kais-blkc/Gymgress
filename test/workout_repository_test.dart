@@ -112,7 +112,7 @@ void main() {
 
   test('порядок в плане меняется', () async {
     final plan = (await repo.watchPlan().first)[2];
-    await repo.reorderPlan(plan.exercises.reversed.map((e) => e.entry.id).toList());
+    await repo.reorderPlan(3, plan.exercises.reversed.map((e) => e.exercise.id).toList());
     expect((await repo.loadDay(wed)).exercises.map((e) => e.exercise.id), [4, 1]);
   });
 }

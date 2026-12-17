@@ -73,8 +73,7 @@ void main() {
   });
 
   test('промпт содержит шаг веса и план с целями', () async {
-    final entry = (await repo.watchPlan().first)[3].exercises.first.entry;
-    await repo.setTargets(entry.id, 3, 10, 12);
+    await repo.setTargets(4, 1, 3, 10, 12);
     final text = await build(ExportRange.last, ask: true);
     expect(text, startsWith('Ты опытный тренер'));
     expect(text, contains('шагом 1,25 кг'));

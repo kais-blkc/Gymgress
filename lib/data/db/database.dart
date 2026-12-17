@@ -18,6 +18,8 @@ part 'database.g.dart';
     SessionExercises,
     WorkoutSets,
     SettingEntries,
+    DayOverrides,
+    PlanSnapshots,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -25,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'gymgress'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +48,12 @@ class AppDatabase extends _$AppDatabase {
             ),
         ]);
       });
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(dayOverrides);
+        await m.createTable(planSnapshots);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

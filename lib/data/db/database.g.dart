@@ -2779,6 +2779,486 @@ class SettingEntriesCompanion extends UpdateCompanion<SettingEntry> {
   }
 }
 
+class $DayOverridesTable extends DayOverrides
+    with TableInfo<$DayOverridesTable, DayOverride> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DayOverridesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, data];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'day_overrides';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DayOverride> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  DayOverride map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DayOverride(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+    );
+  }
+
+  @override
+  $DayOverridesTable createAlias(String alias) {
+    return $DayOverridesTable(attachedDatabase, alias);
+  }
+}
+
+class DayOverride extends DataClass implements Insertable<DayOverride> {
+  final String day;
+  final String data;
+  const DayOverride({required this.day, required this.data});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['data'] = Variable<String>(data);
+    return map;
+  }
+
+  DayOverridesCompanion toCompanion(bool nullToAbsent) {
+    return DayOverridesCompanion(day: Value(day), data: Value(data));
+  }
+
+  factory DayOverride.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DayOverride(
+      day: serializer.fromJson<String>(json['day']),
+      data: serializer.fromJson<String>(json['data']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'data': serializer.toJson<String>(data),
+    };
+  }
+
+  DayOverride copyWith({String? day, String? data}) =>
+      DayOverride(day: day ?? this.day, data: data ?? this.data);
+  DayOverride copyWithCompanion(DayOverridesCompanion data) {
+    return DayOverride(
+      day: data.day.present ? data.day.value : this.day,
+      data: data.data.present ? data.data.value : this.data,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayOverride(')
+          ..write('day: $day, ')
+          ..write('data: $data')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, data);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DayOverride &&
+          other.day == this.day &&
+          other.data == this.data);
+}
+
+class DayOverridesCompanion extends UpdateCompanion<DayOverride> {
+  final Value<String> day;
+  final Value<String> data;
+  final Value<int> rowid;
+  const DayOverridesCompanion({
+    this.day = const Value.absent(),
+    this.data = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DayOverridesCompanion.insert({
+    required String day,
+    required String data,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       data = Value(data);
+  static Insertable<DayOverride> custom({
+    Expression<String>? day,
+    Expression<String>? data,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (data != null) 'data': data,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DayOverridesCompanion copyWith({
+    Value<String>? day,
+    Value<String>? data,
+    Value<int>? rowid,
+  }) {
+    return DayOverridesCompanion(
+      day: day ?? this.day,
+      data: data ?? this.data,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DayOverridesCompanion(')
+          ..write('day: $day, ')
+          ..write('data: $data, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlanSnapshotsTable extends PlanSnapshots
+    with TableInfo<$PlanSnapshotsTable, PlanSnapshot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _weekdayMeta = const VerificationMeta(
+    'weekday',
+  );
+  @override
+  late final GeneratedColumn<int> weekday = GeneratedColumn<int>(
+    'weekday',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _untilDayMeta = const VerificationMeta(
+    'untilDay',
+  );
+  @override
+  late final GeneratedColumn<String> untilDay = GeneratedColumn<String>(
+    'until_day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [weekday, untilDay, data];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanSnapshot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('weekday')) {
+      context.handle(
+        _weekdayMeta,
+        weekday.isAcceptableOrUnknown(data['weekday']!, _weekdayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekdayMeta);
+    }
+    if (data.containsKey('until_day')) {
+      context.handle(
+        _untilDayMeta,
+        untilDay.isAcceptableOrUnknown(data['until_day']!, _untilDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_untilDayMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {weekday, untilDay};
+  @override
+  PlanSnapshot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanSnapshot(
+      weekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekday'],
+      )!,
+      untilDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}until_day'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+    );
+  }
+
+  @override
+  $PlanSnapshotsTable createAlias(String alias) {
+    return $PlanSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class PlanSnapshot extends DataClass implements Insertable<PlanSnapshot> {
+  final int weekday;
+  final String untilDay;
+  final String data;
+  const PlanSnapshot({
+    required this.weekday,
+    required this.untilDay,
+    required this.data,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['weekday'] = Variable<int>(weekday);
+    map['until_day'] = Variable<String>(untilDay);
+    map['data'] = Variable<String>(data);
+    return map;
+  }
+
+  PlanSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return PlanSnapshotsCompanion(
+      weekday: Value(weekday),
+      untilDay: Value(untilDay),
+      data: Value(data),
+    );
+  }
+
+  factory PlanSnapshot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanSnapshot(
+      weekday: serializer.fromJson<int>(json['weekday']),
+      untilDay: serializer.fromJson<String>(json['untilDay']),
+      data: serializer.fromJson<String>(json['data']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'weekday': serializer.toJson<int>(weekday),
+      'untilDay': serializer.toJson<String>(untilDay),
+      'data': serializer.toJson<String>(data),
+    };
+  }
+
+  PlanSnapshot copyWith({int? weekday, String? untilDay, String? data}) =>
+      PlanSnapshot(
+        weekday: weekday ?? this.weekday,
+        untilDay: untilDay ?? this.untilDay,
+        data: data ?? this.data,
+      );
+  PlanSnapshot copyWithCompanion(PlanSnapshotsCompanion data) {
+    return PlanSnapshot(
+      weekday: data.weekday.present ? data.weekday.value : this.weekday,
+      untilDay: data.untilDay.present ? data.untilDay.value : this.untilDay,
+      data: data.data.present ? data.data.value : this.data,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanSnapshot(')
+          ..write('weekday: $weekday, ')
+          ..write('untilDay: $untilDay, ')
+          ..write('data: $data')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(weekday, untilDay, data);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanSnapshot &&
+          other.weekday == this.weekday &&
+          other.untilDay == this.untilDay &&
+          other.data == this.data);
+}
+
+class PlanSnapshotsCompanion extends UpdateCompanion<PlanSnapshot> {
+  final Value<int> weekday;
+  final Value<String> untilDay;
+  final Value<String> data;
+  final Value<int> rowid;
+  const PlanSnapshotsCompanion({
+    this.weekday = const Value.absent(),
+    this.untilDay = const Value.absent(),
+    this.data = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlanSnapshotsCompanion.insert({
+    required int weekday,
+    required String untilDay,
+    required String data,
+    this.rowid = const Value.absent(),
+  }) : weekday = Value(weekday),
+       untilDay = Value(untilDay),
+       data = Value(data);
+  static Insertable<PlanSnapshot> custom({
+    Expression<int>? weekday,
+    Expression<String>? untilDay,
+    Expression<String>? data,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (weekday != null) 'weekday': weekday,
+      if (untilDay != null) 'until_day': untilDay,
+      if (data != null) 'data': data,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlanSnapshotsCompanion copyWith({
+    Value<int>? weekday,
+    Value<String>? untilDay,
+    Value<String>? data,
+    Value<int>? rowid,
+  }) {
+    return PlanSnapshotsCompanion(
+      weekday: weekday ?? this.weekday,
+      untilDay: untilDay ?? this.untilDay,
+      data: data ?? this.data,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (weekday.present) {
+      map['weekday'] = Variable<int>(weekday.value);
+    }
+    if (untilDay.present) {
+      map['until_day'] = Variable<String>(untilDay.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanSnapshotsCompanion(')
+          ..write('weekday: $weekday, ')
+          ..write('untilDay: $untilDay, ')
+          ..write('data: $data, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2796,6 +3276,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $WorkoutSetsTable workoutSets = $WorkoutSetsTable(this);
   late final $SettingEntriesTable settingEntries = $SettingEntriesTable(this);
+  late final $DayOverridesTable dayOverrides = $DayOverridesTable(this);
+  late final $PlanSnapshotsTable planSnapshots = $PlanSnapshotsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2809,6 +3291,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessionExercises,
     workoutSets,
     settingEntries,
+    dayOverrides,
+    planSnapshots,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5639,6 +6123,324 @@ typedef $$SettingEntriesTableProcessedTableManager =
       SettingEntry,
       PrefetchHooks Function()
     >;
+typedef $$DayOverridesTableCreateCompanionBuilder =
+    DayOverridesCompanion Function({
+      required String day,
+      required String data,
+      Value<int> rowid,
+    });
+typedef $$DayOverridesTableUpdateCompanionBuilder =
+    DayOverridesCompanion Function({
+      Value<String> day,
+      Value<String> data,
+      Value<int> rowid,
+    });
+
+class $$DayOverridesTableFilterComposer
+    extends Composer<_$AppDatabase, $DayOverridesTable> {
+  $$DayOverridesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DayOverridesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DayOverridesTable> {
+  $$DayOverridesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DayOverridesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DayOverridesTable> {
+  $$DayOverridesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+}
+
+class $$DayOverridesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DayOverridesTable,
+          DayOverride,
+          $$DayOverridesTableFilterComposer,
+          $$DayOverridesTableOrderingComposer,
+          $$DayOverridesTableAnnotationComposer,
+          $$DayOverridesTableCreateCompanionBuilder,
+          $$DayOverridesTableUpdateCompanionBuilder,
+          (
+            DayOverride,
+            BaseReferences<_$AppDatabase, $DayOverridesTable, DayOverride>,
+          ),
+          DayOverride,
+          PrefetchHooks Function()
+        > {
+  $$DayOverridesTableTableManager(_$AppDatabase db, $DayOverridesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DayOverridesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DayOverridesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DayOverridesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> day = const Value.absent(),
+            Value<String> data = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => DayOverridesCompanion(day: day, data: data, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String day,
+                required String data,
+                Value<int> rowid = const Value.absent(),
+              }) => DayOverridesCompanion.insert(
+                day: day,
+                data: data,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DayOverridesTable, DayOverride>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DayOverridesTable,
+                    DayOverride
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DayOverridesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DayOverridesTable,
+      DayOverride,
+      $$DayOverridesTableFilterComposer,
+      $$DayOverridesTableOrderingComposer,
+      $$DayOverridesTableAnnotationComposer,
+      $$DayOverridesTableCreateCompanionBuilder,
+      $$DayOverridesTableUpdateCompanionBuilder,
+      (
+        DayOverride,
+        BaseReferences<_$AppDatabase, $DayOverridesTable, DayOverride>,
+      ),
+      DayOverride,
+      PrefetchHooks Function()
+    >;
+typedef $$PlanSnapshotsTableCreateCompanionBuilder =
+    PlanSnapshotsCompanion Function({
+      required int weekday,
+      required String untilDay,
+      required String data,
+      Value<int> rowid,
+    });
+typedef $$PlanSnapshotsTableUpdateCompanionBuilder =
+    PlanSnapshotsCompanion Function({
+      Value<int> weekday,
+      Value<String> untilDay,
+      Value<String> data,
+      Value<int> rowid,
+    });
+
+class $$PlanSnapshotsTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanSnapshotsTable> {
+  $$PlanSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get untilDay => $composableBuilder(
+    column: $table.untilDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlanSnapshotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanSnapshotsTable> {
+  $$PlanSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get untilDay => $composableBuilder(
+    column: $table.untilDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlanSnapshotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanSnapshotsTable> {
+  $$PlanSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get weekday =>
+      $composableBuilder(column: $table.weekday, builder: (column) => column);
+
+  GeneratedColumn<String> get untilDay =>
+      $composableBuilder(column: $table.untilDay, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+}
+
+class $$PlanSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlanSnapshotsTable,
+          PlanSnapshot,
+          $$PlanSnapshotsTableFilterComposer,
+          $$PlanSnapshotsTableOrderingComposer,
+          $$PlanSnapshotsTableAnnotationComposer,
+          $$PlanSnapshotsTableCreateCompanionBuilder,
+          $$PlanSnapshotsTableUpdateCompanionBuilder,
+          (
+            PlanSnapshot,
+            BaseReferences<_$AppDatabase, $PlanSnapshotsTable, PlanSnapshot>,
+          ),
+          PlanSnapshot,
+          PrefetchHooks Function()
+        > {
+  $$PlanSnapshotsTableTableManager(_$AppDatabase db, $PlanSnapshotsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlanSnapshotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlanSnapshotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> weekday = const Value.absent(),
+                Value<String> untilDay = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlanSnapshotsCompanion(
+                weekday: weekday,
+                untilDay: untilDay,
+                data: data,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int weekday,
+                required String untilDay,
+                required String data,
+                Value<int> rowid = const Value.absent(),
+              }) => PlanSnapshotsCompanion.insert(
+                weekday: weekday,
+                untilDay: untilDay,
+                data: data,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlanSnapshotsTable, PlanSnapshot>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlanSnapshotsTable,
+                    PlanSnapshot
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlanSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlanSnapshotsTable,
+      PlanSnapshot,
+      $$PlanSnapshotsTableFilterComposer,
+      $$PlanSnapshotsTableOrderingComposer,
+      $$PlanSnapshotsTableAnnotationComposer,
+      $$PlanSnapshotsTableCreateCompanionBuilder,
+      $$PlanSnapshotsTableUpdateCompanionBuilder,
+      (
+        PlanSnapshot,
+        BaseReferences<_$AppDatabase, $PlanSnapshotsTable, PlanSnapshot>,
+      ),
+      PlanSnapshot,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5659,4 +6461,8 @@ class $AppDatabaseManager {
       $$WorkoutSetsTableTableManager(_db, _db.workoutSets);
   $$SettingEntriesTableTableManager get settingEntries =>
       $$SettingEntriesTableTableManager(_db, _db.settingEntries);
+  $$DayOverridesTableTableManager get dayOverrides =>
+      $$DayOverridesTableTableManager(_db, _db.dayOverrides);
+  $$PlanSnapshotsTableTableManager get planSnapshots =>
+      $$PlanSnapshotsTableTableManager(_db, _db.planSnapshots);
 }

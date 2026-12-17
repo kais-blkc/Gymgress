@@ -25,11 +25,15 @@ GoRouter buildRouter() {
         path: '/day/:date/finish',
         builder: (_, s) => FinishScreen(day: s.pathParameters['date']!),
       ),
-      GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
+      GoRoute(path: '/plan', builder: (_, s) => PlanScreen(week: s.uri.queryParameters['week']),
+      ),
       GoRoute(
         path: '/plan/:weekday',
         builder: (_, s) =>
-            PlanDayScreen(weekday: int.parse(s.pathParameters['weekday']!)),
+            PlanDayScreen(
+          weekday: int.parse(s.pathParameters['weekday']!),
+          week: s.uri.queryParameters['week'],
+        ),
       ),
       GoRoute(path: '/exercises', builder: (_, _) => const PickerScreen()),
       GoRoute(path: '/exercises/new', builder: (_, _) => const NewExerciseScreen()),

@@ -58,3 +58,7 @@ String? targetLabel(ProgramExercise e) {
   if (e.targetSets == null) return reps;
   return reps == null ? setsCount(e.targetSets!) : '${e.targetSets} × $reps';
 }
+
+/// Понедельник недели, в которую попадает [d]; [weeks] сдвигает на недели.
+DateTime mondayOf(DateTime d, [int weeks = 0]) =>
+    DateTime(d.year, d.month, d.day - (d.weekday - 1) + weeks * 7);

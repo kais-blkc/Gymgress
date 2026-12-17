@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'db/database.dart';
+import 'plan_json.dart';
 
 /// Ошибка с текстом, который можно показать пользователю.
 class BackupException implements Exception {
@@ -12,7 +13,8 @@ class BackupException implements Exception {
   String toString() => message;
 }
 
-const _format = 1;
+// 2: добавились разовые правки дней и снимки плана.
+const _format = 2;
 
 Future<Uint8List> createBackup(AppDatabase db) => db.transaction(() async {
   List<Map<String, dynamic>> dump(List<DataClass> rows) =>
@@ -28,6 +30,8 @@ Future<Uint8List> createBackup(AppDatabase db) => db.transaction(() async {
     'sessionExercises': dump(await db.select(db.sessionExercises).get()),
     'workoutSets': dump(await db.select(db.workoutSets).get()),
     'settings': dump(await db.select(db.settingEntries).get()),
+    'dayOverrides': dump(await db.select(db.dayOverrides).get()),
+    'planSnapshots': dump(await db.select(db.planSnapshots).get()),
   };
   return utf8.encode(jsonEncode(json));
 });
@@ -61,6 +65,8 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
   final List<SessionExercise> sessionExercises;
   final List<WorkoutSet> sets;
   final List<SettingEntry> settings;
+  final List<DayOverride> overrides;
+  final List<PlanSnapshot> snapshots;
   try {
     exercises = read('exercises', Exercise.fromJson);
     days = read('programDays', ProgramDay.fromJson);
@@ -70,8 +76,17 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
     sessionExercises = read('sessionExercises', SessionExercise.fromJson);
     sets = read('workoutSets', WorkoutSet.fromJson);
     settings = read('settings', SettingEntry.fromJson);
+    overrides = format == 1 ? [] : read('dayOverrides', DayOverride.fromJson);
+    snapshots = format == 1 ? [] : read('planSnapshots', PlanSnapshot.fromJson);
     for (final s in sessions) {
       DateTime.parse(s.day);
+    }
+    for (final o in overrides) {
+      decodePlanDay(DateTime.parse(o.day).weekday, o.data, const {});
+    }
+    for (final s in snapshots) {
+      DateTime.parse(s.untilDay);
+      decodePlanDay(s.weekday, s.data, const {});
     }
   } catch (_) {
     throw const BackupException('Файл копии повреждён. Данные не изменены');
@@ -92,7 +107,11 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
       await db.delete(db.programDays).go();
       await db.delete(db.exercises).go();
       await db.delete(db.settingEntries).go();
+      await db.delete(db.dayOverrides).go();
+      await db.delete(db.planSnapshots).go();
       await db.batch((b) {
+        b.insertAll(db.dayOverrides, overrides);
+        b.insertAll(db.planSnapshots, snapshots);
         b.insertAll(db.exercises, exercises);
         b.insertAll(db.programDays, days);
         b.insertAll(db.programDayGroups, groups);

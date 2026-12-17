@@ -90,6 +90,27 @@ class WorkoutSets extends Table {
   IntColumn get seconds => integer().nullable()();
 }
 
+/// День плана, изменённый только на одну дату. Перекрывает шаблон.
+class DayOverrides extends Table {
+  TextColumn get day => text().withLength(min: 10, max: 10)();
+  TextColumn get data => text()();
+
+  @override
+  Set<Column> get primaryKey => {day};
+}
+
+/// Каким был день шаблона по [untilDay] включительно.
+/// Нужен, чтобы правка плана не меняла прошлые недели.
+@DataClassName('PlanSnapshot')
+class PlanSnapshots extends Table {
+  IntColumn get weekday => integer()();
+  TextColumn get untilDay => text().withLength(min: 10, max: 10)();
+  TextColumn get data => text()();
+
+  @override
+  Set<Column> get primaryKey => {weekday, untilDay};
+}
+
 /// Настройки в виде ключ-значение: попадут в бэкап вместе с базой.
 class SettingEntries extends Table {
   TextColumn get key => text()();

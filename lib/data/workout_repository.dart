@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'db/database.dart';
+import 'plan_json.dart';
 import 'progress.dart';
 
 String dayKey(DateTime d) =>
@@ -62,6 +63,24 @@ class PlanDay {
   final ProgramDay day;
   final Set<MuscleGroup> groups;
   final List<PlannedExercise> exercises;
+
+  PlanDay copyWith({
+    ProgramDay? day,
+    Set<MuscleGroup>? groups,
+    List<PlannedExercise>? exercises,
+  }) => PlanDay(day ?? this.day, groups ?? this.groups, exercises ?? this.exercises);
+}
+
+/// День конкретной недели в редакторе плана.
+class PlanWeekDay {
+  const PlanWeekDay(this.date, this.every, this.only);
+  final DateTime date;
+
+  /// Как этот день идёт каждую неделю.
+  final PlanDay every;
+
+  /// Разовая правка на [date], если есть.
+  final PlanDay? only;
 }
 
 /// Записанная тренировка: только упражнения, в которых есть подходы.
@@ -78,7 +97,11 @@ class WeekDaySummary {
     required this.isRest,
     required this.plannedCount,
     required this.setCount,
+    required this.changed,
   });
+
+  /// День изменён только на эту дату.
+  final bool changed;
 
   final DateTime date;
   final String title;
@@ -105,6 +128,8 @@ class WorkoutRepository {
           db.sessions,
           db.sessionExercises,
           db.workoutSets,
+          db.dayOverrides,
+          db.planSnapshots,
         },
       )
       .watch()
@@ -145,77 +170,231 @@ class WorkoutRepository {
     ]);
   }
 
-  Future<void> setRest(int weekday, bool rest) =>
-      (db.update(db.programDays)..where((t) => t.weekday.equals(weekday)))
-          .write(ProgramDaysCompanion(isRest: Value(rest)));
-
-  Future<void> setDayName(int weekday, String name) =>
-      (db.update(
-        db.programDays,
-      )..where((t) => t.weekday.equals(weekday))).write(
-        ProgramDaysCompanion(
-          name: Value(name.trim().isEmpty ? null : name.trim()),
-        ),
+  Stream<List<PlanWeekDay>> watchPlanWeek(DateTime monday) => _watch(() async {
+    final result = <PlanWeekDay>[];
+    for (var i = 0; i < 7; i++) {
+      final date = DateTime(monday.year, monday.month, monday.day + i);
+      result.add(
+        PlanWeekDay(date, await _planDay(date.weekday), await _overrideOn(date)),
       );
-
-  Future<void> toggleDayGroup(int weekday, MuscleGroup group) =>
-      db.transaction(() async {
-        final removed =
-            await (db.delete(db.programDayGroups)..where(
-                  (t) =>
-                      t.weekday.equals(weekday) &
-                      t.muscleGroup.equalsValue(group),
-                ))
-                .go();
-        if (removed == 0) {
-          await db
-              .into(db.programDayGroups)
-              .insert(
-                ProgramDayGroupsCompanion.insert(
-                  weekday: weekday,
-                  muscleGroup: group,
-                ),
-              );
-        }
-      });
-
-  Future<void> addToPlan(int weekday, List<int> exerciseIds) =>
-      db.transaction(() async {
-        final current = (await _planDay(weekday)).exercises;
-        var position = current.isEmpty ? 0 : current.last.entry.position + 1;
-        for (final id in exerciseIds) {
-          if (current.any((e) => e.exercise.id == id)) continue;
-          await db
-              .into(db.programExercises)
-              .insert(
-                ProgramExercisesCompanion.insert(
-                  weekday: weekday,
-                  exerciseId: id,
-                  position: position++,
-                ),
-              );
-        }
-      });
-
-  Future<void> removeFromPlan(int entryId) =>
-      (db.delete(db.programExercises)..where((t) => t.id.equals(entryId))).go();
-
-  Future<void> reorderPlan(List<int> entryIds) => db.transaction(() async {
-    for (var i = 0; i < entryIds.length; i++) {
-      await (db.update(db.programExercises)
-            ..where((t) => t.id.equals(entryIds[i])))
-          .write(ProgramExercisesCompanion(position: Value(i)));
     }
+    return result;
   });
 
-  Future<void> setTargets(int entryId, int? sets, int? min, int? max) =>
-      (db.update(
-        db.programExercises,
-      )..where((t) => t.id.equals(entryId))).write(
-        ProgramExercisesCompanion(
-          targetSets: Value(sets),
-          targetRepsMin: Value(min),
-          targetRepsMax: Value(max),
+  DateTime get _today {
+    final n = _now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  Future<Map<int, Exercise>> _exercisesById() async => {
+    for (final e in await db.select(db.exercises).get()) e.id: e,
+  };
+
+  Future<PlanDay?> _overrideOn(DateTime date) async {
+    final row = await (db.select(
+      db.dayOverrides,
+    )..where((t) => t.day.equals(dayKey(date)))).getSingleOrNull();
+    if (row == null) return null;
+    return decodePlanDay(date.weekday, row.data, await _exercisesById());
+  }
+
+  /// План, который действует в конкретную дату: разовая правка,
+  /// для прошлого — снимок, иначе шаблон.
+  Future<PlanDay> _planFor(DateTime date) async {
+    final only = await _overrideOn(date);
+    if (only != null) return only;
+    if (date.isBefore(_today)) {
+      final snapshot =
+          await (db.select(db.planSnapshots)
+                ..where(
+                  (t) =>
+                      t.weekday.equals(date.weekday) &
+                      t.untilDay.isBiggerOrEqualValue(dayKey(date)),
+                )
+                ..orderBy([(t) => OrderingTerm.asc(t.untilDay)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (snapshot != null) {
+        return decodePlanDay(date.weekday, snapshot.data, await _exercisesById());
+      }
+    }
+    return _planDay(date.weekday);
+  }
+
+  /// Единая точка правки плана. [only] = дата разовой правки, null = каждую неделю.
+  Future<void> _editPlan(
+    int weekday,
+    DateTime? only,
+    Future<PlanDay> Function(PlanDay) change,
+  ) => db.transaction(() async {
+    assert(only == null || only.weekday == weekday);
+    final today = _today;
+    final before = await _planFor(today);
+    if (only != null) {
+      final next = await change(await _overrideOn(only) ?? await _planDay(weekday));
+      await db.into(db.dayOverrides).insertOnConflictUpdate(
+        DayOverride(day: dayKey(only), data: encodePlanDay(next)),
+      );
+    } else {
+      final current = await _planDay(weekday);
+      final hasPast =
+          await (db.select(db.sessions)
+                ..where((t) => t.day.isSmallerThanValue(dayKey(today)))
+                ..limit(1))
+              .getSingleOrNull() !=
+          null;
+      if (hasPast) {
+        // Первая правка за день сохраняет, как было до сегодня; остальные не трогают.
+        await db.into(db.planSnapshots).insert(
+          PlanSnapshot(
+            weekday: weekday,
+            untilDay: dayKey(DateTime(today.year, today.month, today.day - 1)),
+            data: encodePlanDay(current),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+      await _writeTemplate(await change(current));
+    }
+    await _syncSession(today, before, await _planFor(today));
+  });
+
+  Future<void> _writeTemplate(PlanDay plan) async {
+    final weekday = plan.day.weekday;
+    await (db.update(db.programDays)..where((t) => t.weekday.equals(weekday)))
+        .write(ProgramDaysCompanion(name: Value(plan.day.name), isRest: Value(plan.day.isRest)));
+    await (db.delete(db.programDayGroups)..where((t) => t.weekday.equals(weekday))).go();
+    await (db.delete(db.programExercises)..where((t) => t.weekday.equals(weekday))).go();
+    await db.batch((b) {
+      b.insertAll(db.programDayGroups, [
+        for (final g in plan.groups)
+          ProgramDayGroupsCompanion.insert(weekday: weekday, muscleGroup: g),
+      ]);
+      b.insertAll(db.programExercises, [
+        for (final (i, e) in plan.exercises.indexed)
+          ProgramExercisesCompanion.insert(
+            weekday: weekday,
+            exerciseId: e.exercise.id,
+            position: i,
+            targetSets: Value(e.entry.targetSets),
+            targetRepsMin: Value(e.entry.targetRepsMin),
+            targetRepsMax: Value(e.entry.targetRepsMax),
+          ),
+      ]);
+    });
+  }
+
+  /// Переносит изменение плана в уже начатую сегодняшнюю тренировку.
+  /// Упражнения с подходами и добавленные вручную не трогаются.
+  Future<void> _syncSession(DateTime today, PlanDay before, PlanDay after) async {
+    final session = await _sessionOn(dayKey(today));
+    if (session == null) return;
+    if (session.sourceWeekday != null && session.sourceWeekday != today.weekday) return;
+    Set<int> ids(PlanDay p) => p.day.isRest ? {} : {for (final e in p.exercises) e.exercise.id};
+    String? name(PlanDay p) => p.day.isRest ? null : p.day.name;
+    final was = ids(before), now = ids(after);
+    final removed = was.difference(now);
+    for (final id in now.difference(was)) {
+      await _sessionExerciseId(session.id, id);
+    }
+    final rows = await (db.select(
+      db.sessionExercises,
+    )..where((t) => t.sessionId.equals(session.id))).get();
+    var left = rows.length;
+    for (final row in rows) {
+      if (!removed.contains(row.exerciseId) || (await _setsOf(row.id)).isNotEmpty) continue;
+      await (db.delete(db.sessionExercises)..where((t) => t.id.equals(row.id))).go();
+      left--;
+    }
+    final q = db.update(db.sessions)..where((t) => t.id.equals(session.id));
+    if (left == 0) {
+      await (db.delete(db.sessions)..where((t) => t.id.equals(session.id))).go();
+    } else if (session.name == name(before) && name(before) != name(after) && !after.day.isRest) {
+      await q.write(SessionsCompanion(name: Value(name(after))));
+    }
+  }
+
+  Future<void> resetDay(DateTime date) => db.transaction(() async {
+    final today = _today;
+    final before = await _planFor(today);
+    await (db.delete(db.dayOverrides)..where((t) => t.day.equals(dayKey(date)))).go();
+    await _syncSession(today, before, await _planFor(today));
+  });
+
+  Future<void> setRest(int weekday, bool rest, {DateTime? only}) => _editPlan(
+    weekday,
+    only,
+    (p) async => p.copyWith(day: p.day.copyWith(isRest: rest)),
+  );
+
+  Future<void> setDayName(int weekday, String name, {DateTime? only}) => _editPlan(
+    weekday,
+    only,
+    (p) async => p.copyWith(
+      day: p.day.copyWith(name: Value(name.trim().isEmpty ? null : name.trim())),
+    ),
+  );
+
+  Future<void> toggleDayGroup(int weekday, MuscleGroup group, {DateTime? only}) => _editPlan(
+    weekday,
+    only,
+    (p) async => p.copyWith(
+      groups: p.groups.contains(group) ? ({...p.groups}..remove(group)) : {...p.groups, group},
+    ),
+  );
+
+  Future<void> addToPlan(int weekday, List<int> exerciseIds, {DateTime? only}) =>
+      _editPlan(weekday, only, (p) async {
+        final all = await _exercisesById();
+        final list = [...p.exercises];
+        for (final id in exerciseIds) {
+          if (list.any((e) => e.exercise.id == id)) continue;
+          list.add(
+            PlannedExercise(
+              ProgramExercise(id: 0, weekday: weekday, exerciseId: id, position: list.length),
+              all[id]!,
+            ),
+          );
+        }
+        return p.copyWith(exercises: list);
+      });
+
+  Future<void> removeFromPlan(int weekday, int exerciseId, {DateTime? only}) => _editPlan(
+    weekday,
+    only,
+    (p) async => p.copyWith(
+      exercises: [for (final e in p.exercises) if (e.exercise.id != exerciseId) e],
+    ),
+  );
+
+  Future<void> reorderPlan(int weekday, List<int> exerciseIds, {DateTime? only}) => _editPlan(
+    weekday,
+    only,
+    (p) async => p.copyWith(
+      exercises: [...p.exercises]..sort(
+        (a, b) => exerciseIds.indexOf(a.exercise.id).compareTo(exerciseIds.indexOf(b.exercise.id)),
+      ),
+    ),
+  );
+
+  Future<void> setTargets(int weekday, int exerciseId, int? sets, int? min, int? max, {DateTime? only}) =>
+      _editPlan(
+        weekday,
+        only,
+        (p) async => p.copyWith(
+          exercises: [
+            for (final e in p.exercises)
+              e.exercise.id == exerciseId
+                  ? PlannedExercise(
+                      e.entry.copyWith(
+                        targetSets: Value(sets),
+                        targetRepsMin: Value(min),
+                        targetRepsMax: Value(max),
+                      ),
+                      e.exercise,
+                    )
+                  : e,
+          ],
         ),
       );
 
@@ -259,7 +438,7 @@ class WorkoutRepository {
     final key = dayKey(date);
     final session = await _sessionOn(key);
     if (session == null) {
-      final plan = await _planDay(date.weekday);
+      final plan = await _planFor(date);
       final planned = plan.day.isRest ? <PlannedExercise>[] : plan.exercises;
       return DayView(
         name: plan.day.isRest ? null : plan.day.name,
@@ -339,7 +518,7 @@ class WorkoutRepository {
   Future<Session> _ensureSession(DateTime date) async {
     final existing = await _sessionOn(dayKey(date));
     if (existing != null) return existing;
-    final plan = await _planDay(date.weekday);
+    final plan = await _planFor(date);
     return _createSession(date, plan.day.isRest ? null : plan);
   }
 
@@ -558,6 +737,7 @@ class WorkoutRepository {
           isRest: rest,
           plannedCount: view.exercises.length,
           setCount: view.setCount,
+          changed: await _overrideOn(date) != null,
         ),
       );
     }

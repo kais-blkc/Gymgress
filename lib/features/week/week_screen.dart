@@ -17,7 +17,7 @@ class WeekScreen extends ConsumerStatefulWidget {
 }
 
 class _WeekScreenState extends ConsumerState<WeekScreen> {
-  /// 0 = текущая неделя, -1 = прошлая.
+  /// 0 = текущая неделя, -1 = прошлая, 1 = следующая (дальше не листаем).
   int _offset = 0;
 
   @override
@@ -57,6 +57,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                                   switch (_offset) {
                                     0 => 'Эта неделя',
                                     -1 => 'Прошлая',
+                                    1 => 'Следующая',
                                     _ => 'Неделя',
                                   },
                                   style: const TextStyle(
@@ -71,7 +72,9 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                                 icon: Icons.edit_outlined,
                                 label: 'Редактировать план недели',
                                 filled: false,
-                                onPressed: () => context.push('/plan'),
+                                onPressed: () => context.push(
+                                  '/plan?week=${dayKey(mondayOf(now, _offset == 1 ? 1 : 0))}',
+                                ),
                               ),
                             ],
                           ),
@@ -83,7 +86,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                                 icon: Icon(Icons.chevron_left, color: c.accentText),
                                 onPressed: () => setState(() => _offset--),
                               ),
-                              if (_offset < 0)
+                              if (_offset < 1)
                                 IconButton(
                                   tooltip: 'Следующая неделя',
                                   icon: Icon(Icons.chevron_right, color: c.accentText),
@@ -111,6 +114,13 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                         _DayRow(
                           day: day,
                           isToday: _offset == 0 && day.date.weekday == now.weekday,
+                          changedLabel: !day.changed
+                              ? null
+                              : switch (_offset) {
+                                  0 => 'только эта неделя',
+                                  1 => 'только следующая',
+                                  _ => null,
+                                },
                         ),
                     ],
                   ),
@@ -150,7 +160,9 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
 }
 
 class _DayRow extends StatelessWidget {
-  const _DayRow({required this.day, required this.isToday});
+  const _DayRow({required this.day, required this.isToday, this.changedLabel});
+
+  final String? changedLabel;
 
   final WeekDaySummary day;
   final bool isToday;
@@ -206,6 +218,8 @@ class _DayRow extends StatelessWidget {
                     ),
                     if (sub.isNotEmpty)
                       Text(sub, style: TextStyle(fontSize: 13, color: c.mute)),
+                    if (changedLabel != null)
+                      Text(changedLabel!, style: TextStyle(fontSize: 13, color: c.accentText)),
                   ],
                 ),
               ),

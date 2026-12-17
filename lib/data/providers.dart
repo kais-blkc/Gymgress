@@ -19,6 +19,13 @@ final planProvider = StreamProvider<List<PlanDay>>(
   (ref) => ref.watch(repositoryProvider).watchPlan(),
 );
 
+/// Ключ: дата понедельника в формате yyyy-MM-dd.
+final planWeekProvider = StreamProvider.autoDispose
+    .family<List<PlanWeekDay>, String>(
+      (ref, monday) =>
+          ref.watch(repositoryProvider).watchPlanWeek(DateTime.parse(monday)),
+    );
+
 final exercisesProvider = StreamProvider<List<Exercise>>(
   (ref) => ref.watch(repositoryProvider).watchExercises(),
 );
