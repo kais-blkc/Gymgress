@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/exercise_art.dart';
 import '../../app/labels.dart';
 import '../../app/motion.dart';
 import '../../app/segmented.dart';
@@ -136,7 +137,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
                     child: Row(
                       children: [
-                        IconTile(h.exercise.equipment.icon),
+                        ExerciseTile(h.exercise),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(

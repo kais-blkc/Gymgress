@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/exercise_art.dart';
 import '../../app/labels.dart';
 import '../../app/motion.dart';
 import '../../app/theme.dart';
@@ -156,7 +157,7 @@ class _ExerciseRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                IconTile(exercise.equipment.icon),
+                ExerciseTile(exercise),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

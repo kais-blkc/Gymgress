@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymgress/app/exercise_art.dart';
+import 'package:gymgress/data/db/seed.dart';
 import 'package:gymgress/app/motion.dart';
 import 'package:gymgress/app/segmented.dart';
 import 'package:gymgress/app/theme.dart';
@@ -104,4 +108,29 @@ void main() {
     expect(scale(), 1);
     expect(taps, 1);
   });
+
+  group('иллюстрации', () {
+    test('каждая привязана к встроенному упражнению', () {
+      final names = {for (final e in seedExercises) e.$1};
+      expect(exerciseArt.keys.toSet().difference(names), isEmpty);
+    });
+
+    test('есть у всех встроенных упражнений', () {
+      final names = {for (final e in seedExercises) e.$1};
+      expect(names.difference(exerciseArt.keys.toSet()), isEmpty);
+    });
+
+    test('у каждой есть все фазы, лишних файлов нет', () {
+      final expected = {
+        for (final slug in exerciseArt.values)
+          for (var frame = 1; frame <= framesOf(slug); frame++) artAsset(slug, frame),
+      };
+      final actual = {
+        for (final f in Directory('assets/exercises').listSync())
+          if (f.path.endsWith('.webp')) f.path,
+      };
+      expect(actual, expected);
+    });
+  });
+
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/exercise_art.dart';
 import '../../app/labels.dart';
 import '../../app/motion.dart';
 import '../../app/theme.dart';
@@ -207,7 +208,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
         children: [
           Row(
             children: [
-              IconTile(e.exercise.equipment.icon),
+              ExerciseTile(e.exercise),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -218,6 +219,22 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                   ],
                 ),
               ),
+              if (!future) ...[
+                const SizedBox(width: 8),
+                Pressable(
+                  scale: 0.9,
+                  child: IconButton(
+                    onPressed: () => _addSet(e),
+                    tooltip: 'Добавить подход: ${e.exercise.name}',
+                    icon: const Icon(Icons.add, size: 24),
+                    style: IconButton.styleFrom(
+                      fixedSize: const Size.square(44),
+                      backgroundColor: c.tile,
+                      foregroundColor: c.accentText,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
           AnimatedSize(
@@ -229,11 +246,6 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
               children: [for (final (i, s) in e.sets.indexed) ..._set(e, i, s)],
             ),
           ),
-          if (!future)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: PillButton(label: 'подход', icon: Icons.add, accent: false, accentText: true, onPressed: () => _addSet(e)),
-            ),
         ],
       ),
     );

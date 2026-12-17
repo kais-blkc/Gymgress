@@ -166,8 +166,8 @@ class IconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
     decoration: BoxDecoration(
       color: context.colors.tile,
       borderRadius: BorderRadius.circular(14),

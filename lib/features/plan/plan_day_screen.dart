@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/exercise_art.dart';
 import '../../app/labels.dart';
 import '../../app/motion.dart';
 import '../../app/segmented.dart';
@@ -239,7 +240,7 @@ class _Row extends ConsumerWidget {
               child: Icon(Icons.drag_indicator, color: c.mute, semanticLabel: 'Перетащить'),
             ),
           ),
-          IconTile(item.exercise.equipment.icon),
+          ExerciseTile(item.exercise),
           const SizedBox(width: 12),
           Expanded(
             child: Pressable(scale: 0.98, child: InkWell(

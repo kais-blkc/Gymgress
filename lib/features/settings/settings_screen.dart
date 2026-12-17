@@ -47,6 +47,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const AppearanceSection(),
           const BackupSection(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 20, 0, 28),
+            child: Text(
+              'Иллюстрации упражнений: Everkinetic и wger.de, лицензии CC BY-SA 4.0 и 3.0 '
+              '(creativecommons.org/licenses/by-sa), обработаны. Часть иллюстраций создана ИИ.',
+              style: TextStyle(fontSize: 12, height: 1.4, color: context.colors.mute),
+            ),
+          ),
         ],
       ),
     );

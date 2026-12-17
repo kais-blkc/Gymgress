@@ -70,6 +70,9 @@ class Segmented<T> extends StatelessWidget {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               shape: RoundedRectangleBorder(borderRadius: radius),
+                              splashFactory: NoSplash.splashFactory,
+                            ).copyWith(
+                              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
                             ),
                             child: AnimatedDefaultTextStyle(
                               duration: duration,
