@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'db/database.dart';
+import 'progress.dart';
 
 String dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -453,6 +454,45 @@ class WorkoutRepository {
       (db.update(db.sessions)
             ..where((t) => t.id.equals(sessionId) & t.finishedAt.isNull()))
           .write(SessionsCompanion(finishedAt: Value(_now())));
+
+  // ── Прогресс ────────────────────────────────────────────────────────────
+
+  Stream<List<ExerciseHistory>> watchHistory() => _watch(() async {
+    final rows =
+        await (db.select(db.workoutSets).join([
+                innerJoin(
+                  db.sessionExercises,
+                  db.sessionExercises.id.equalsExp(db.workoutSets.sessionExerciseId),
+                ),
+                innerJoin(
+                  db.sessions,
+                  db.sessions.id.equalsExp(db.sessionExercises.sessionId),
+                ),
+                innerJoin(
+                  db.exercises,
+                  db.exercises.id.equalsExp(db.sessionExercises.exerciseId),
+                ),
+              ])
+              ..orderBy([
+                OrderingTerm.asc(db.sessions.day),
+                OrderingTerm.asc(db.workoutSets.position),
+                OrderingTerm.asc(db.workoutSets.id),
+              ]))
+            .get();
+    final byExercise = <int, ExerciseHistory>{};
+    for (final r in rows) {
+      final exercise = r.readTable(db.exercises);
+      final day = DateTime.parse(r.readTable(db.sessions).day);
+      final days = byExercise
+          .putIfAbsent(exercise.id, () => ExerciseHistory(exercise, []))
+          .days;
+      if (days.isEmpty || days.last.day != day) {
+        days.add((day: day, sets: <SetValues>[]));
+      }
+      days.last.sets.add(valuesOf(r.readTable(db.workoutSets)));
+    }
+    return byExercise.values.toList();
+  });
 
   // ── Неделя ──────────────────────────────────────────────────────────────
 

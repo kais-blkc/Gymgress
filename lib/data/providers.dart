@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'db/database.dart';
+import 'progress.dart';
 import 'workout_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -33,6 +34,10 @@ final weekProvider = StreamProvider.autoDispose
       (ref, monday) =>
           ref.watch(repositoryProvider).watchWeek(DateTime.parse(monday)),
     );
+
+final historyProvider = StreamProvider.autoDispose<List<ExerciseHistory>>(
+  (ref) => ref.watch(repositoryProvider).watchHistory(),
+);
 
 const themeSettingKey = 'theme';
 const weightStepSettingKey = 'weight_step';

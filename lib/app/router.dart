@@ -5,6 +5,8 @@ import '../features/exercises/picker_screen.dart';
 import '../features/placeholder/placeholder_screen.dart';
 import '../features/plan/plan_day_screen.dart';
 import '../features/plan/plan_screen.dart';
+import '../features/progress/exercise_progress_screen.dart';
+import '../features/progress/progress_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/week/week_screen.dart';
 import '../features/workout/finish_screen.dart';
@@ -36,8 +38,13 @@ GoRouter buildRouter() {
       ),
       GoRoute(path: '/exercises', builder: (_, _) => const PickerScreen()),
       GoRoute(path: '/exercises/new', builder: (_, _) => const NewExerciseScreen()),
-      stub('/progress', 'Прогресс', 4),
-      stub('/progress/:exerciseId', 'Прогресс упражнения', 4),
+      GoRoute(path: '/progress', builder: (_, _) => const ProgressScreen()),
+      GoRoute(
+        path: '/progress/:exerciseId',
+        builder: (_, s) => ExerciseProgressScreen(
+          exerciseId: int.parse(s.pathParameters['exerciseId']!),
+        ),
+      ),
       stub('/export', 'Экспорт в ИИ', 5),
     ],
   );
