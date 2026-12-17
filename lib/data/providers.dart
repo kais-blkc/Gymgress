@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'db/database.dart';
+import 'workout_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -9,15 +10,51 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final programDaysProvider = StreamProvider<List<ProgramDay>>(
-  (ref) => ref.watch(databaseProvider).watchProgramDays(),
+final repositoryProvider = Provider(
+  (ref) => WorkoutRepository(ref.watch(databaseProvider)),
 );
 
+final planProvider = StreamProvider<List<PlanDay>>(
+  (ref) => ref.watch(repositoryProvider).watchPlan(),
+);
+
+final exercisesProvider = StreamProvider<List<Exercise>>(
+  (ref) => ref.watch(repositoryProvider).watchExercises(),
+);
+
+/// Ключ: дата в формате yyyy-MM-dd.
+final dayProvider = StreamProvider.autoDispose.family<DayView, String>(
+  (ref, day) => ref.watch(repositoryProvider).watchDay(DateTime.parse(day)),
+);
+
+/// Ключ: дата понедельника в формате yyyy-MM-dd.
+final weekProvider = StreamProvider.autoDispose
+    .family<List<WeekDaySummary>, String>(
+      (ref, monday) =>
+          ref.watch(repositoryProvider).watchWeek(DateTime.parse(monday)),
+    );
+
 const themeSettingKey = 'theme';
+const weightStepSettingKey = 'weight_step';
+const restSettingKey = 'rest_seconds';
 
 final themeModeProvider = StreamProvider<ThemeMode>(
   (ref) => ref
       .watch(databaseProvider)
       .watchSetting(themeSettingKey)
       .map((v) => ThemeMode.values.asNameMap()[v] ?? ThemeMode.system),
+);
+
+final weightStepProvider = StreamProvider<double>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .watchSetting(weightStepSettingKey)
+      .map((v) => double.tryParse(v ?? '') ?? 2.5),
+);
+
+final restSecondsProvider = StreamProvider<int>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .watchSetting(restSettingKey)
+      .map((v) => int.tryParse(v ?? '') ?? 120),
 );

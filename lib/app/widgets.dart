@@ -73,3 +73,104 @@ class PageScaffold extends StatelessWidget {
     );
   }
 }
+
+/// Широкая кнопка-пилюля из макетов.
+class PillButton extends StatelessWidget {
+  const PillButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.accent = true,
+    this.accentText = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool accent;
+  final bool accentText;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        backgroundColor: accent ? c.accent : c.tile,
+        foregroundColor: accent ? Colors.white : (accentText ? c.accentText : c.ink),
+        disabledBackgroundColor: c.tile,
+        disabledForegroundColor: c.mute,
+        textStyle: const TextStyle(
+          fontFamily: 'Onest',
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Выбираемая пилюля: группы мышц, снаряды.
+class SelectChip extends StatelessWidget {
+  const SelectChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          backgroundColor: selected ? c.accent : c.tile,
+          foregroundColor: selected ? Colors.white : c.ink,
+          textStyle: const TextStyle(
+            fontFamily: 'Onest',
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+/// Квадрат с иконкой снаряда слева от названия упражнения.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: context.colors.tile,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Icon(icon, size: 24, color: context.colors.accentText),
+  );
+}

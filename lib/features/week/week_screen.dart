@@ -5,18 +5,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
-import '../../data/db/database.dart';
+import '../../app/labels.dart';
 import '../../data/providers.dart';
+import '../../data/workout_repository.dart';
 
-class WeekScreen extends ConsumerWidget {
+class WeekScreen extends ConsumerStatefulWidget {
   const WeekScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WeekScreen> createState() => _WeekScreenState();
+}
+
+class _WeekScreenState extends ConsumerState<WeekScreen> {
+  /// 0 = текущая неделя, -1 = прошлая.
+  int _offset = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
     final now = DateTime.now();
     // Арифметика по полям даты, а не через Duration: переход на летнее время.
-    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1) + _offset * 7);
     DateTime dateOf(int weekday) =>
         DateTime(monday.year, monday.month, monday.day + weekday - 1);
     final sunday = dateOf(7);
@@ -43,10 +52,14 @@ class WeekScreen extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              const Flexible(
+                              Flexible(
                                 child: Text(
-                                  'Эта неделя',
-                                  style: TextStyle(
+                                  switch (_offset) {
+                                    0 => 'Эта неделя',
+                                    -1 => 'Прошлая',
+                                    _ => 'Неделя',
+                                  },
+                                  style: const TextStyle(
                                     fontSize: 30,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: -0.6,
@@ -62,7 +75,22 @@ class WeekScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          Text(range, style: TextStyle(fontSize: 15, color: c.mute)),
+                          Row(
+                            children: [
+                              Text(range, style: TextStyle(fontSize: 15, color: c.mute)),
+                              IconButton(
+                                tooltip: 'Предыдущая неделя',
+                                icon: Icon(Icons.chevron_left, color: c.accentText),
+                                onPressed: () => setState(() => _offset--),
+                              ),
+                              if (_offset < 0)
+                                IconButton(
+                                  tooltip: 'Следующая неделя',
+                                  icon: Icon(Icons.chevron_right, color: c.accentText),
+                                  onPressed: () => setState(() => _offset++),
+                                ),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -74,16 +102,15 @@ class WeekScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 16),
               Expanded(
-                child: ref.watch(programDaysProvider).when(
+                child: ref.watch(weekProvider(dayKey(monday))).when(
                   data: (days) => ListView(
                     children: [
                       for (final day in days)
                         _DayRow(
                           day: day,
-                          date: dateOf(day.weekday),
-                          isToday: day.weekday == now.weekday,
+                          isToday: _offset == 0 && day.date.weekday == now.weekday,
                         ),
                     ],
                   ),
@@ -123,10 +150,9 @@ class WeekScreen extends ConsumerWidget {
 }
 
 class _DayRow extends StatelessWidget {
-  const _DayRow({required this.day, required this.date, required this.isToday});
+  const _DayRow({required this.day, required this.isToday});
 
-  final ProgramDay day;
-  final DateTime date;
+  final WeekDaySummary day;
   final bool isToday;
 
   static const _short = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -134,18 +160,24 @@ class _DayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final title = day.isRest ? 'Отдых' : (day.name ?? 'Тренировка');
+    final sub = [
+      if (isToday) 'Сегодня',
+      if (day.setCount > 0)
+        setsCount(day.setCount)
+      else if (!day.isRest)
+        exercisesCount(day.plannedCount),
+    ].join(', ');
     return Material(
       color: isToday ? c.tile : Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/day/${DateFormat('yyyy-MM-dd').format(date)}'),
+        onTap: () => context.push('/day/${dayKey(day.date)}'),
         child: Container(
           constraints: const BoxConstraints(minHeight: 66),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            border: isToday || day.weekday == 1
+            border: isToday || day.date.weekday == 1
                 ? null
                 : Border(top: BorderSide(color: c.line)),
           ),
@@ -154,7 +186,7 @@ class _DayRow extends StatelessWidget {
               SizedBox(
                 width: 30,
                 child: Text(
-                  _short[day.weekday - 1],
+                  _short[day.date.weekday - 1],
                   style: TextStyle(fontSize: 15, color: c.mute),
                 ),
               ),
@@ -165,18 +197,20 @@ class _DayRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title,
+                      day.title,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: day.isRest ? FontWeight.w400 : FontWeight.w500,
                         color: day.isRest ? c.mute : c.ink,
                       ),
                     ),
-                    if (isToday)
-                      Text('Сегодня', style: TextStyle(fontSize: 13, color: c.mute)),
+                    if (sub.isNotEmpty)
+                      Text(sub, style: TextStyle(fontSize: 13, color: c.mute)),
                   ],
                 ),
               ),
+              if (day.setCount > 0)
+                Icon(Icons.check_circle, color: c.good, semanticLabel: 'Есть записи'),
             ],
           ),
         ),

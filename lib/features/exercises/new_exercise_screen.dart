@@ -1,0 +1,101 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/labels.dart';
+import '../../app/theme.dart';
+import '../../app/widgets.dart';
+import '../../data/db/database.dart';
+import '../../data/providers.dart';
+
+/// Возвращает через pop id созданного упражнения.
+class NewExerciseScreen extends ConsumerStatefulWidget {
+  const NewExerciseScreen({super.key});
+
+  @override
+  ConsumerState<NewExerciseScreen> createState() => _NewExerciseScreenState();
+}
+
+class _NewExerciseScreenState extends ConsumerState<NewExerciseScreen> {
+  final _name = TextEditingController();
+  var _group = MuscleGroup.back;
+  var _equipment = Equipment.machine;
+  var _tracking = TrackingType.weightReps;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final id = await ref.read(repositoryProvider)
+        .createExercise(_name.text, _group, _equipment, _tracking);
+    if (mounted) context.pop(id);
+  }
+
+  Widget _section<T>(String title, List<T> values, T current, String Function(T) label, void Function(T) pick) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(fontSize: 13, color: context.colors.mute)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final v in values)
+                SelectChip(label: label(v), selected: v == current, onTap: () => setState(() => pick(v))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final valid = _name.text.trim().isNotEmpty;
+    return PageScaffold(
+      title: 'Своё упражнение',
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(top: 6),
+              children: [
+                TextField(
+                  controller: _name,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: 'Название',
+                    hintText: 'Например, тяга Т-грифа',
+                    counterText: '',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                ),
+                _section('Группа мышц', MuscleGroup.values, _group, (v) => v.label, (v) => _group = v),
+                _section('Снаряд', Equipment.values, _equipment, (v) => v.label, (v) => _equipment = v),
+                _section('Что записываем', TrackingType.values, _tracking, (v) => v.label, (v) => _tracking = v),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: PillButton(
+              label: 'Сохранить упражнение',
+              icon: Icons.check,
+              onPressed: valid && !_saving ? _save : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

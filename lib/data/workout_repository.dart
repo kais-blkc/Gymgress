@@ -1,0 +1,477 @@
+import 'package:drift/drift.dart';
+
+import 'db/database.dart';
+
+String dayKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Значения одного подхода. Какие поля заполнены, зависит от типа упражнения.
+typedef SetValues = ({double? weightKg, int? reps, int? seconds});
+
+SetValues valuesOf(WorkoutSet s) =>
+    (weightKg: s.weightKg, reps: s.reps, seconds: s.seconds);
+
+class DayExercise {
+  const DayExercise({
+    required this.exercise,
+    required this.sets,
+    required this.previous,
+  });
+
+  final Exercise exercise;
+  final List<WorkoutSet> sets;
+
+  /// Подходы из прошлой тренировки с этим упражнением.
+  final List<SetValues> previous;
+
+  /// Что подставить в следующий подход. null = подставлять нечего, первый раз.
+  SetValues? get suggestion {
+    if (sets.length < previous.length) return previous[sets.length];
+    if (sets.isNotEmpty) return valuesOf(sets.last);
+    return null;
+  }
+}
+
+class DayView {
+  const DayView({
+    required this.name,
+    required this.sourceWeekday,
+    required this.session,
+    required this.exercises,
+  });
+
+  final String? name;
+  final int? sourceWeekday;
+
+  /// null = тренировка ещё не начата, показываем план.
+  final Session? session;
+  final List<DayExercise> exercises;
+
+  int get setCount => exercises.fold(0, (n, e) => n + e.sets.length);
+}
+
+class PlannedExercise {
+  const PlannedExercise(this.entry, this.exercise);
+  final ProgramExercise entry;
+  final Exercise exercise;
+}
+
+class PlanDay {
+  const PlanDay(this.day, this.groups, this.exercises);
+  final ProgramDay day;
+  final Set<MuscleGroup> groups;
+  final List<PlannedExercise> exercises;
+}
+
+class WeekDaySummary {
+  const WeekDaySummary({
+    required this.date,
+    required this.title,
+    required this.isRest,
+    required this.plannedCount,
+    required this.setCount,
+  });
+
+  final DateTime date;
+  final String title;
+  final bool isRest;
+  final int plannedCount;
+  final int setCount;
+}
+
+class WorkoutRepository {
+  WorkoutRepository(this.db, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final AppDatabase db;
+  final DateTime Function() _now;
+
+  Stream<T> _watch<T>(Future<T> Function() load) => db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          db.exercises,
+          db.programDays,
+          db.programDayGroups,
+          db.programExercises,
+          db.sessions,
+          db.sessionExercises,
+          db.workoutSets,
+        },
+      )
+      .watch()
+      .asyncMap((_) => db.transaction(load));
+
+  // ── План ────────────────────────────────────────────────────────────────
+
+  Stream<List<PlanDay>> watchPlan() => _watch(() async {
+    return [for (var d = 1; d <= 7; d++) await _planDay(d)];
+  });
+
+  Future<PlanDay> _planDay(int weekday) async {
+    final day = await (db.select(
+      db.programDays,
+    )..where((t) => t.weekday.equals(weekday))).getSingle();
+    final groups = await (db.select(
+      db.programDayGroups,
+    )..where((t) => t.weekday.equals(weekday))).get();
+    final rows =
+        await (db.select(db.programExercises).join([
+                innerJoin(
+                  db.exercises,
+                  db.exercises.id.equalsExp(db.programExercises.exerciseId),
+                ),
+              ])
+              ..where(db.programExercises.weekday.equals(weekday))
+              ..orderBy([
+                OrderingTerm.asc(db.programExercises.position),
+                OrderingTerm.asc(db.programExercises.id),
+              ]))
+            .get();
+    return PlanDay(day, {for (final g in groups) g.muscleGroup}, [
+      for (final r in rows)
+        PlannedExercise(
+          r.readTable(db.programExercises),
+          r.readTable(db.exercises),
+        ),
+    ]);
+  }
+
+  Future<void> setRest(int weekday, bool rest) =>
+      (db.update(db.programDays)..where((t) => t.weekday.equals(weekday)))
+          .write(ProgramDaysCompanion(isRest: Value(rest)));
+
+  Future<void> setDayName(int weekday, String name) =>
+      (db.update(
+        db.programDays,
+      )..where((t) => t.weekday.equals(weekday))).write(
+        ProgramDaysCompanion(
+          name: Value(name.trim().isEmpty ? null : name.trim()),
+        ),
+      );
+
+  Future<void> toggleDayGroup(int weekday, MuscleGroup group) =>
+      db.transaction(() async {
+        final removed =
+            await (db.delete(db.programDayGroups)..where(
+                  (t) =>
+                      t.weekday.equals(weekday) &
+                      t.muscleGroup.equalsValue(group),
+                ))
+                .go();
+        if (removed == 0) {
+          await db
+              .into(db.programDayGroups)
+              .insert(
+                ProgramDayGroupsCompanion.insert(
+                  weekday: weekday,
+                  muscleGroup: group,
+                ),
+              );
+        }
+      });
+
+  Future<void> addToPlan(int weekday, List<int> exerciseIds) =>
+      db.transaction(() async {
+        final current = (await _planDay(weekday)).exercises;
+        var position = current.isEmpty ? 0 : current.last.entry.position + 1;
+        for (final id in exerciseIds) {
+          if (current.any((e) => e.exercise.id == id)) continue;
+          await db
+              .into(db.programExercises)
+              .insert(
+                ProgramExercisesCompanion.insert(
+                  weekday: weekday,
+                  exerciseId: id,
+                  position: position++,
+                ),
+              );
+        }
+      });
+
+  Future<void> removeFromPlan(int entryId) =>
+      (db.delete(db.programExercises)..where((t) => t.id.equals(entryId))).go();
+
+  Future<void> reorderPlan(List<int> entryIds) => db.transaction(() async {
+    for (var i = 0; i < entryIds.length; i++) {
+      await (db.update(db.programExercises)
+            ..where((t) => t.id.equals(entryIds[i])))
+          .write(ProgramExercisesCompanion(position: Value(i)));
+    }
+  });
+
+  Future<void> setTargets(int entryId, int? sets, int? min, int? max) =>
+      (db.update(
+        db.programExercises,
+      )..where((t) => t.id.equals(entryId))).write(
+        ProgramExercisesCompanion(
+          targetSets: Value(sets),
+          targetRepsMin: Value(min),
+          targetRepsMax: Value(max),
+        ),
+      );
+
+  // ── Справочник ──────────────────────────────────────────────────────────
+
+  Stream<List<Exercise>> watchExercises() =>
+      (db.select(db.exercises)
+            ..where((t) => t.archived.equals(false))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .watch();
+
+  Future<int> createExercise(
+    String name,
+    MuscleGroup group,
+    Equipment equipment,
+    TrackingType tracking,
+  ) => db
+      .into(db.exercises)
+      .insert(
+        ExercisesCompanion.insert(
+          name: name.trim(),
+          muscleGroup: group,
+          equipment: equipment,
+          tracking: tracking,
+          isCustom: const Value(true),
+        ),
+      );
+
+  // ── Тренировка ──────────────────────────────────────────────────────────
+
+  Future<Session?> _sessionOn(String day) =>
+      (db.select(db.sessions)
+            ..where((t) => t.day.equals(day))
+            ..orderBy([(t) => OrderingTerm.asc(t.id)])
+            ..limit(1))
+          .getSingleOrNull();
+
+  Stream<DayView> watchDay(DateTime date) => _watch(() => loadDay(date));
+
+  Future<DayView> loadDay(DateTime date) async {
+    final key = dayKey(date);
+    final session = await _sessionOn(key);
+    if (session == null) {
+      final plan = await _planDay(date.weekday);
+      final planned = plan.day.isRest ? <PlannedExercise>[] : plan.exercises;
+      return DayView(
+        name: plan.day.isRest ? null : plan.day.name,
+        sourceWeekday: plan.day.isRest ? null : date.weekday,
+        session: null,
+        exercises: [
+          for (final p in planned)
+            DayExercise(
+              exercise: p.exercise,
+              sets: const [],
+              previous: await _previous(p.exercise.id, key),
+            ),
+        ],
+      );
+    }
+    final rows =
+        await (db.select(db.sessionExercises).join([
+                innerJoin(
+                  db.exercises,
+                  db.exercises.id.equalsExp(db.sessionExercises.exerciseId),
+                ),
+              ])
+              ..where(db.sessionExercises.sessionId.equals(session.id))
+              ..orderBy([
+                OrderingTerm.asc(db.sessionExercises.position),
+                OrderingTerm.asc(db.sessionExercises.id),
+              ]))
+            .get();
+    final exercises = <DayExercise>[];
+    for (final r in rows) {
+      final se = r.readTable(db.sessionExercises);
+      final exercise = r.readTable(db.exercises);
+      exercises.add(
+        DayExercise(
+          exercise: exercise,
+          sets: await _setsOf(se.id),
+          previous: await _previous(exercise.id, key),
+        ),
+      );
+    }
+    return DayView(
+      name: session.name,
+      sourceWeekday: session.sourceWeekday,
+      session: session,
+      exercises: exercises,
+    );
+  }
+
+  Future<List<WorkoutSet>> _setsOf(int sessionExerciseId) =>
+      (db.select(db.workoutSets)
+            ..where((t) => t.sessionExerciseId.equals(sessionExerciseId))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.position),
+              (t) => OrderingTerm.asc(t.id),
+            ]))
+          .get();
+
+  /// Подходы из последней тренировки строго до [day], где упражнение делали.
+  Future<List<SetValues>> _previous(int exerciseId, String day) async {
+    final row = await db
+        .customSelect(
+          '''
+          SELECT se.id AS id FROM session_exercises se
+          JOIN sessions s ON s.id = se.session_id
+          WHERE se.exercise_id = ? AND s.day < ?
+            AND EXISTS (SELECT 1 FROM workout_sets w WHERE w.session_exercise_id = se.id)
+          ORDER BY s.day DESC, s.id DESC LIMIT 1
+          ''',
+          variables: [Variable.withInt(exerciseId), Variable.withString(day)],
+        )
+        .getSingleOrNull();
+    if (row == null) return const [];
+    return [for (final s in await _setsOf(row.read<int>('id'))) valuesOf(s)];
+  }
+
+  /// Тренировка на дату; при первой записи создаётся из плана.
+  Future<Session> _ensureSession(DateTime date) async {
+    final existing = await _sessionOn(dayKey(date));
+    if (existing != null) return existing;
+    final plan = await _planDay(date.weekday);
+    return _createSession(date, plan.day.isRest ? null : plan);
+  }
+
+  Future<Session> _createSession(DateTime date, PlanDay? plan) async {
+    final session = await db
+        .into(db.sessions)
+        .insertReturning(
+          SessionsCompanion.insert(
+            day: dayKey(date),
+            name: Value(plan?.day.name),
+            sourceWeekday: Value(plan?.day.weekday),
+            startedAt: _now(),
+          ),
+        );
+    for (final (i, p) in (plan?.exercises ?? <PlannedExercise>[]).indexed) {
+      await db
+          .into(db.sessionExercises)
+          .insert(
+            SessionExercisesCompanion.insert(
+              sessionId: session.id,
+              exerciseId: p.exercise.id,
+              position: i,
+            ),
+          );
+    }
+    return session;
+  }
+
+  Future<int> _sessionExerciseId(int sessionId, int exerciseId) async {
+    final rows =
+        await (db.select(db.sessionExercises)
+              ..where((t) => t.sessionId.equals(sessionId))
+              ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+            .get();
+    for (final r in rows) {
+      if (r.exerciseId == exerciseId) return r.id;
+    }
+    return db
+        .into(db.sessionExercises)
+        .insert(
+          SessionExercisesCompanion.insert(
+            sessionId: sessionId,
+            exerciseId: exerciseId,
+            position: rows.isEmpty ? 0 : rows.last.position + 1,
+          ),
+        );
+  }
+
+  Future<int> addSet(DateTime date, int exerciseId, SetValues v) =>
+      db.transaction(() async {
+        final session = await _ensureSession(date);
+        final seId = await _sessionExerciseId(session.id, exerciseId);
+        final sets = await _setsOf(seId);
+        return db
+            .into(db.workoutSets)
+            .insert(
+              WorkoutSetsCompanion.insert(
+                sessionExerciseId: seId,
+                position: sets.isEmpty ? 0 : sets.last.position + 1,
+                weightKg: Value(v.weightKg),
+                reps: Value(v.reps),
+                seconds: Value(v.seconds),
+              ),
+            );
+      });
+
+  Future<void> addExercisesToDay(DateTime date, List<int> exerciseIds) =>
+      db.transaction(() async {
+        final session = await _ensureSession(date);
+        for (final id in exerciseIds) {
+          await _sessionExerciseId(session.id, id);
+        }
+      });
+
+  /// Изменение относительно значения в базе: быстрые тапы не теряются.
+  Future<void> nudgeSet(int setId, {double weight = 0, int reps = 0, int seconds = 0}) =>
+      db.transaction(() async {
+        final s = await (db.select(
+          db.workoutSets,
+        )..where((t) => t.id.equals(setId))).getSingleOrNull();
+        if (s == null) return;
+        await updateSet(setId, (
+          weightKg: s.weightKg == null ? null : (s.weightKg! + weight).clamp(0, 9999).toDouble(),
+          reps: s.reps == null ? null : (s.reps! + reps).clamp(0, 9999),
+          seconds: s.seconds == null ? null : (s.seconds! + seconds).clamp(0, 86400),
+        ));
+      });
+
+  Future<void> updateSet(int setId, SetValues v) =>
+      (db.update(db.workoutSets)..where((t) => t.id.equals(setId))).write(
+        WorkoutSetsCompanion(
+          weightKg: Value(v.weightKg),
+          reps: Value(v.reps),
+          seconds: Value(v.seconds),
+        ),
+      );
+
+  Future<void> deleteSet(int setId) =>
+      (db.delete(db.workoutSets)..where((t) => t.id.equals(setId))).go();
+
+  Future<void> restoreSet(WorkoutSet set) => db.into(db.workoutSets).insert(set);
+
+  /// Взять на [date] тренировку другого дня плана.
+  /// Возвращает false, если на эту дату уже записаны подходы.
+  Future<bool> useTemplate(DateTime date, int weekday) =>
+      db.transaction(() async {
+        final view = await loadDay(date);
+        if (view.setCount > 0) return false;
+        if (view.session != null) {
+          await (db.delete(
+            db.sessions,
+          )..where((t) => t.id.equals(view.session!.id))).go();
+        }
+        await _createSession(date, await _planDay(weekday));
+        return true;
+      });
+
+  Future<void> finish(int sessionId) =>
+      (db.update(db.sessions)
+            ..where((t) => t.id.equals(sessionId) & t.finishedAt.isNull()))
+          .write(SessionsCompanion(finishedAt: Value(_now())));
+
+  // ── Неделя ──────────────────────────────────────────────────────────────
+
+  Stream<List<WeekDaySummary>> watchWeek(DateTime monday) => _watch(() async {
+    final result = <WeekDaySummary>[];
+    for (var i = 0; i < 7; i++) {
+      final date = DateTime(monday.year, monday.month, monday.day + i);
+      final view = await loadDay(date);
+      final rest = view.session == null && view.sourceWeekday == null;
+      result.add(
+        WeekDaySummary(
+          date: date,
+          title: rest ? 'Отдых' : (view.name ?? 'Тренировка'),
+          isRest: rest,
+          plannedCount: view.exercises.length,
+          setCount: view.setCount,
+        ),
+      );
+    }
+    return result;
+  });
+}
