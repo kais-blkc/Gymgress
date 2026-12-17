@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -12,7 +13,6 @@ import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../data/summary.dart';
 import '../../data/workout_repository.dart';
-import '../plan/plan_screen.dart';
 import 'rest_sheet.dart';
 import 'set_sheets.dart';
 
@@ -54,17 +54,18 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
   Future<void> _delete(WorkoutSet set) async {
     final repo = _repo;
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     setState(() => _openSet = null);
     await repo.deleteSet(set.id);
     messenger
       ..clearSnackBars()
       ..showSnackBar(SnackBar(
-        content: const Text('Подход удалён'),
+        content: Text(l.setDeleted),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(28, 0, 28, 84),
         duration: const Duration(seconds: 4),
         persist: false,
-        action: SnackBarAction(label: 'Отменить', onPressed: () => repo.restoreSet(set)),
+        action: SnackBarAction(label: l.undo, onPressed: () => repo.restoreSet(set)),
       ));
   }
 
@@ -85,20 +86,20 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(28, 4, 28, 8),
-              child: Text('Какую тренировку делаем?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 4, 28, 8),
+              child: Text(sheet.l10n.whichWorkout, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             ),
             if (options.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
-                child: Text('В плане пока нет тренировочных дней', style: TextStyle(color: sheet.colors.mute)),
+                child: Text(sheet.l10n.noTrainingDays, style: TextStyle(color: sheet.colors.mute)),
               ),
             for (final d in options)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 28),
-                title: Text(d.day.name ?? 'Тренировка'),
-                subtitle: Text('${weekdayFull[d.day.weekday - 1]} · ${exercisesCount(d.exercises.length)}'),
+                title: Text(d.day.name ?? sheet.l10n.workout),
+                subtitle: Text('${sheet.l10n.weekdayFullNames[d.day.weekday - 1]} · ${sheet.l10n.exercisesCount(d.exercises.length)}'),
                 onTap: () => Navigator.of(sheet).pop(d.day.weekday),
               ),
           ],
@@ -124,12 +125,12 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     final future = _date.isAfter(DateTime(today.year, today.month, today.day));
     return ref.watch(dayProvider(widget.day)).when(
       loading: () => const Scaffold(body: SizedBox.shrink()),
-      error: (e, _) => PageScaffold(title: 'Тренировка', child: Text('Не удалось загрузить день: $e')),
+      error: (e, _) => PageScaffold(title: context.l10n.workout, child: Text(context.l10n.dayLoadError('$e'))),
       data: (view) {
         final empty = view.exercises.isEmpty;
         final rest = view.session == null && view.sourceWeekday == null;
         return PageScaffold(
-          title: rest ? 'Отдых' : (view.name ?? 'Тренировка'),
+          title: rest ? context.l10n.rest : (view.name ?? context.l10n.workout),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -137,7 +138,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      DateFormat('EEEE, d MMMM', 'ru').format(_date),
+                      DateFormat('EEEE, d MMMM', context.l10n.localeName).format(_date),
                       style: TextStyle(fontSize: 15, color: c.mute),
                     ),
                   ),
@@ -145,7 +146,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                     TextButton.icon(
                       onPressed: () => showRest(context, ref),
                       icon: const Icon(Icons.timer_outlined, size: 20),
-                      label: const Text('Отдых'),
+                      label: Text(context.l10n.rest),
                       style: TextButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: c.accentText),
                     ),
                 ],
@@ -153,7 +154,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
               if (future)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text('Этот день ещё не наступил. Записать подходы можно будет в сам день.',
+                  child: Text(context.l10n.futureDay,
                       style: TextStyle(fontSize: 14, color: c.mute)),
                 ),
               const SizedBox(height: 12),
@@ -163,14 +164,14 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                   children: [
                     for (final e in view.exercises) _exercise(e, future),
                     if (!future) ...[
-                      PillButton(label: 'Добавить упражнение', icon: Icons.add, accent: false, onPressed: _addExercises),
+                      PillButton(label: context.l10n.addExercise, icon: Icons.add, accent: false, onPressed: _addExercises),
                       if (view.setCount == 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: TextButton(
                             onPressed: _pickTemplate,
                             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: c.accentText),
-                            child: const Text('Сделать другую тренировку'),
+                            child: Text(context.l10n.doAnotherWorkout),
                           ),
                         ),
                     ],
@@ -181,7 +182,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8, bottom: 16),
                   child: PillButton(
-                    label: view.session!.finishedAt == null ? 'Завершить тренировку' : 'Итог тренировки',
+                    label: view.session!.finishedAt == null ? context.l10n.finishWorkout : context.l10n.workoutSummary,
                     icon: Icons.check,
                     onPressed: () => _finish(view.session!),
                   ),
@@ -197,8 +198,8 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     final c = context.colors;
     final t = e.exercise.tracking;
     final last = e.previous.isEmpty
-        ? 'первый раз'
-        : 'в прошлый раз ${e.previous.map((s) => formatSetShort(s, t)).join(', ')}';
+        ? context.l10n.firstTime
+        : context.l10n.lastTime(e.previous.map((s) => formatSetShort(s, t, context.l10n)).join(', '));
     return Container(
       margin: const EdgeInsets.only(bottom: 22),
       padding: const EdgeInsets.only(top: 16),
@@ -214,8 +215,8 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(e.exercise.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                    Text('${e.exercise.equipment.label} · $last', style: TextStyle(fontSize: 13, color: c.mute)),
+                    Text(e.exercise.title(context.l10n), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                    Text('${e.exercise.equipment.label(context.l10n)} · $last', style: TextStyle(fontSize: 13, color: c.mute)),
                   ],
                 ),
               ),
@@ -225,7 +226,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                   scale: 0.9,
                   child: IconButton(
                     onPressed: () => _addSet(e),
-                    tooltip: 'Добавить подход: ${e.exercise.name}',
+                    tooltip: context.l10n.addSetTo(e.exercise.title(context.l10n)),
                     icon: const Icon(Icons.add, size: 24),
                     style: IconButton.styleFrom(
                       fixedSize: const Size.square(44),
@@ -256,7 +257,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     final t = e.exercise.tracking;
     final open = _openSet == s.id;
     final v = valuesOf(s);
-    final delta = index < e.previous.length ? improvementOf(v, e.previous[index], t) : null;
+    final delta = index < e.previous.length ? improvementOf(v, e.previous[index], t, context.l10n) : null;
     final fg = open ? c.onAccent : c.ink;
     final step = ref.read(weightStepProvider).value ?? 2.5;
 
@@ -266,7 +267,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             decoration: BoxDecoration(color: c.tile, borderRadius: BorderRadius.circular(14)),
             child: Row(
               children: [
-                Pressable(scale: 0.88, child: IconButton(onPressed: minus, tooltip: 'Меньше: $name', icon: const Icon(Icons.remove, size: 20))),
+                Pressable(scale: 0.88, child: IconButton(onPressed: minus, tooltip: context.l10n.lessOf(name), icon: const Icon(Icons.remove, size: 20))),
                 Expanded(
                   child: InkWell(
                     onTap: edit,
@@ -281,7 +282,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                     ),
                   ),
                 ),
-                Pressable(scale: 0.88, child: IconButton(onPressed: plus, tooltip: 'Больше: $name', icon: const Icon(Icons.add, size: 20))),
+                Pressable(scale: 0.88, child: IconButton(onPressed: plus, tooltip: context.l10n.moreOf(name), icon: const Icon(Icons.add, size: 20))),
               ],
             ),
           ),
@@ -309,7 +310,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 children: [
                   SizedBox(width: 20, child: Text('${index + 1}', style: TextStyle(fontSize: 14, color: open ? c.onAccent : c.mute))),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(formatSet(v, t), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: fg))),
+                  Expanded(child: Text(formatSet(v, t, context.l10n), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: fg))),
                   if (delta != null) ...[
                     Icon(Icons.arrow_upward, size: 14, color: open ? c.onAccent : c.good),
                     const SizedBox(width: 4),
@@ -328,12 +329,12 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             children: [
               if (t == TrackingType.weightReps) ...[
                 stepper(
-                  value: '${formatNumber(s.weightKg ?? 0)} кг',
-                  name: 'вес',
+                  value: '${formatNumber(s.weightKg ?? 0, context.l10n)} ${context.l10n.unitKg}',
+                  name: context.l10n.whatWeight,
                   minus: () => _repo.nudgeSet(s.id, weight: -step),
                   plus: () => _repo.nudgeSet(s.id, weight: step),
                   edit: () async {
-                    final n = await showKeypad(context, title: 'Вес', unit: 'кг', initial: s.weightKg ?? 0, decimal: true);
+                    final n = await showKeypad(context, title: context.l10n.weight, unit: context.l10n.unitKg, initial: s.weightKg ?? 0, decimal: true);
                     if (n != null) await _repo.updateSet(s.id, (weightKg: n, reps: s.reps, seconds: s.seconds));
                   },
                 ),
@@ -341,19 +342,19 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
               ],
               if (t != TrackingType.time)
                 stepper(
-                  value: '${s.reps ?? 0} повт.',
-                  name: 'повторы',
+                  value: '${s.reps ?? 0} ${context.l10n.unitReps}',
+                  name: context.l10n.whatReps,
                   minus: () => _repo.nudgeSet(s.id, reps: -1),
                   plus: () => _repo.nudgeSet(s.id, reps: 1),
                   edit: () async {
-                    final n = await showKeypad(context, title: 'Повторы', unit: 'повт.', initial: (s.reps ?? 0).toDouble(), decimal: false);
+                    final n = await showKeypad(context, title: context.l10n.reps, unit: context.l10n.unitReps, initial: (s.reps ?? 0).toDouble(), decimal: false);
                     if (n != null) await _repo.updateSet(s.id, (weightKg: s.weightKg, reps: n.round(), seconds: s.seconds));
                   },
                 )
               else
                 stepper(
                   value: formatSeconds(s.seconds ?? 0),
-                  name: 'время',
+                  name: context.l10n.whatTime,
                   minus: () => _repo.nudgeSet(s.id, seconds: -5),
                   plus: () => _repo.nudgeSet(s.id, seconds: 5),
                   edit: () async {
@@ -367,7 +368,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
         TextButton.icon(
           onPressed: () => _delete(s),
           icon: const Icon(Icons.delete_outline, size: 18),
-          label: const Text('Удалить подход'),
+          label: Text(context.l10n.deleteSet),
           style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: c.danger),
         ),
       ],

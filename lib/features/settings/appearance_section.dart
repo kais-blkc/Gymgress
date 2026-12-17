@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,32 +7,32 @@ import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
 
-typedef _Preset = (String, Color);
+typedef _Preset = (String Function(AppLocalizations), Color);
 
-const _accents = <_Preset>[
-  ('Синий', AppColors.defaultAccent),
-  ('Фиолетовый', Color(0xFF7C3AED)),
-  ('Розовый', Color(0xFFDB2777)),
-  ('Красный', Color(0xFFDC2626)),
-  ('Оранжевый', Color(0xFFF97316)),
-  ('Жёлтый', Color(0xFFF5C518)),
-  ('Зелёный', Color(0xFF16A34A)),
+final _accents = <_Preset>[
+  ((l) => l.colorBlue, AppColors.defaultAccent),
+  ((l) => l.colorPurple, Color(0xFF7C3AED)),
+  ((l) => l.colorPink, Color(0xFFDB2777)),
+  ((l) => l.colorRed, Color(0xFFDC2626)),
+  ((l) => l.colorOrange, Color(0xFFF97316)),
+  ((l) => l.colorYellow, Color(0xFFF5C518)),
+  ((l) => l.colorGreen, Color(0xFF16A34A)),
 ];
 
 final _darkBackgrounds = <_Preset>[
-  ('Графит', AppColors.dark.bg),
-  ('Чёрный', const Color(0xFF000000)),
-  ('Ночь', const Color(0xFF0A1022)),
-  ('Хвоя', const Color(0xFF0A130F)),
-  ('Слива', const Color(0xFF140D18)),
+  ((l) => l.colorGraphite, AppColors.dark.bg),
+  ((l) => l.colorBlack, const Color(0xFF000000)),
+  ((l) => l.colorNight, const Color(0xFF0A1022)),
+  ((l) => l.colorPine, const Color(0xFF0A130F)),
+  ((l) => l.colorPlum, const Color(0xFF140D18)),
 ];
 
 final _lightBackgrounds = <_Preset>[
-  ('Белый', AppColors.light.bg),
-  ('Тёплый', const Color(0xFFFCF9F3)),
-  ('Холодный', const Color(0xFFF4F8FF)),
-  ('Мята', const Color(0xFFF3FAF6)),
-  ('Лаванда', const Color(0xFFF9F6FE)),
+  ((l) => l.colorWhite, AppColors.light.bg),
+  ((l) => l.colorWarm, const Color(0xFFFCF9F3)),
+  ((l) => l.colorCool, const Color(0xFFF4F8FF)),
+  ((l) => l.colorMint, const Color(0xFFF3FAF6)),
+  ((l) => l.colorLavender, const Color(0xFFF9F6FE)),
 ];
 
 class AppearanceSection extends ConsumerWidget {
@@ -49,7 +50,7 @@ class AppearanceSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Swatches(
-          title: 'Цвет акцента',
+          title: context.l10n.accentColor,
           presets: _accents,
           current: ref.watch(colorSettingProvider(accentSettingKey)).value ??
               AppColors.defaultAccent,
@@ -58,7 +59,7 @@ class AppearanceSection extends ConsumerWidget {
           onPick: (color) => save(accentSettingKey, color),
         ),
         _Swatches(
-          title: dark ? 'Цвет фона в тёмной теме' : 'Цвет фона в светлой теме',
+          title: dark ? context.l10n.bgDark : context.l10n.bgLight,
           presets: backgrounds,
           current: ref.watch(colorSettingProvider(bgKey)).value ?? backgrounds.first.$2,
           minLightness: dark ? 0 : 0.92,
@@ -102,9 +103,9 @@ class _Swatches extends StatelessWidget {
             runSpacing: 10,
             children: [
               for (final (name, color) in presets)
-                _Swatch(label: name, color: color, selected: color == current, onTap: () => onPick(color)),
+                _Swatch(label: name(context.l10n), color: color, selected: color == current, onTap: () => onPick(color)),
               _Swatch(
-                label: 'Свой цвет',
+                label: context.l10n.customColor,
                 color: custom ? current : c.tile,
                 icon: Icons.colorize,
                 selected: custom,
@@ -245,11 +246,11 @@ class _ColorSheetState extends State<_ColorSheet> {
                 border: Border.all(color: context.colors.line),
               ),
             ),
-            _slider('Оттенок', _hsl.hue, 0, 360, _hsl.withHue),
-            _slider('Насыщенность', _hsl.saturation, 0, 1, _hsl.withSaturation),
-            _slider('Яркость', _hsl.lightness, widget.minLightness, widget.maxLightness, _hsl.withLightness),
+            _slider(context.l10n.hue, _hsl.hue, 0, 360, _hsl.withHue),
+            _slider(context.l10n.saturation, _hsl.saturation, 0, 1, _hsl.withSaturation),
+            _slider(context.l10n.lightness, _hsl.lightness, widget.minLightness, widget.maxLightness, _hsl.withLightness),
             const SizedBox(height: 14),
-            PillButton(label: 'Готово', onPressed: () => Navigator.of(context).pop(_hsl.toColor())),
+            PillButton(label: context.l10n.done, onPressed: () => Navigator.of(context).pop(_hsl.toColor())),
           ],
         ),
       ),

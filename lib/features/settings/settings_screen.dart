@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,11 +12,8 @@ import 'appearance_section.dart';
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
-  static const _themes = [
-    (ThemeMode.dark, 'Тёмная'),
-    (ThemeMode.light, 'Светлая'),
-    (ThemeMode.system, 'Системная'),
-  ];
+  /// Названия языков даны на них самих, чтобы свой можно было найти в любой локали.
+  static const _languages = [('ru', 'Русский'), ('en', 'English'), ('tr', 'Türkçe')];
   static const _steps = [(1.25, '1,25'), (2.5, '2,5'), (5.0, '5')];
   static const _rests = [(60, '1:00'), (90, '1:30'), (120, '2:00'), (180, '3:00')];
 
@@ -24,34 +22,52 @@ class SettingsScreen extends ConsumerWidget {
     void save(String key, String value) =>
         ref.read(databaseProvider).setSetting(key, value);
     return PageScaffold(
-      title: 'Настройки',
+      title: context.l10n.settings,
       child: ListView(
         children: [
           _Segments<ThemeMode>(
-            title: 'Тема',
-            options: _themes,
+            title: context.l10n.theme,
+            options: [
+              (ThemeMode.dark, context.l10n.themeDark),
+              (ThemeMode.light, context.l10n.themeLight),
+              (ThemeMode.system, context.l10n.themeSystem),
+            ],
             current: ref.watch(themeModeProvider).value ?? ThemeMode.system,
             onPick: (v) => save(themeSettingKey, v.name),
           ),
           _Segments<double>(
-            title: 'Шаг веса, кг',
-            options: _steps,
+            title: context.l10n.weightStep,
+            options: [for (final (v, label) in _steps) (v, label.replaceAll(',', context.l10n.decimalSeparator))],
             current: ref.watch(weightStepProvider).value ?? 2.5,
             onPick: (v) => save(weightStepSettingKey, '$v'),
           ),
           _Segments<int>(
-            title: 'Отдых между подходами',
+            title: context.l10n.restBetweenSets,
             options: _rests,
             current: ref.watch(restSecondsProvider).value ?? 120,
             onPick: (v) => save(restSettingKey, '$v'),
           ),
+          Text(context.l10n.language, style: TextStyle(fontSize: 14, color: context.colors.mute)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final (code, name) in [(null, context.l10n.languageSystem), ..._languages])
+                SelectChip(
+                  label: name,
+                  selected: ref.watch(languageProvider).value == code,
+                  onTap: () => save(languageSettingKey, code ?? 'system'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
           const AppearanceSection(),
           const BackupSection(),
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 20, 0, 28),
             child: Text(
-              'Иллюстрации упражнений: Everkinetic и wger.de, лицензии CC BY-SA 4.0 и 3.0 '
-              '(creativecommons.org/licenses/by-sa), обработаны. Часть иллюстраций создана ИИ.',
+              context.l10n.attribution,
               style: TextStyle(fontSize: 12, height: 1.4, color: context.colors.mute),
             ),
           ),

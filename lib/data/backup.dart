@@ -5,12 +5,14 @@ import 'package:drift/drift.dart';
 import 'db/database.dart';
 import 'plan_json.dart';
 
-/// Ошибка с текстом, который можно показать пользователю.
+enum BackupError { notBackup, newerVersion, corrupted }
+
+/// Ошибка, причину которой можно показать пользователю.
 class BackupException implements Exception {
-  const BackupException(this.message);
-  final String message;
+  const BackupException(this.error);
+  final BackupError error;
   @override
-  String toString() => message;
+  String toString() => 'BackupException(${error.name})';
 }
 
 // 2: добавились разовые правки дней и снимки плана.
@@ -43,14 +45,14 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
   try {
     root = jsonDecode(utf8.decode(bytes));
   } on FormatException {
-    throw const BackupException('Это не файл копии Gymgress');
+    throw const BackupException(BackupError.notBackup);
   }
   if (root is! Map<String, dynamic> || root['app'] != 'gymgress') {
-    throw const BackupException('Это не файл копии Gymgress');
+    throw const BackupException(BackupError.notBackup);
   }
   final format = root['format'];
   if (format is int && format > _format) {
-    throw const BackupException('Копия сделана в более новой версии. Обнови приложение');
+    throw const BackupException(BackupError.newerVersion);
   }
 
   List<T> read<T>(String key, T Function(Map<String, dynamic>) parse) => [
@@ -89,16 +91,20 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
       decodePlanDay(s.weekday, s.data, const {});
     }
   } catch (_) {
-    throw const BackupException('Файл копии повреждён. Данные не изменены');
+    throw const BackupException(BackupError.corrupted);
   }
   if ({for (final d in days) d.weekday}.difference({1, 2, 3, 4, 5, 6, 7}).isNotEmpty ||
       days.length != 7) {
-    throw const BackupException('Файл копии повреждён. Данные не изменены');
+    throw const BackupException(BackupError.corrupted);
   }
 
   try {
     await db.transaction(() async {
       // Сначала зависимые таблицы, вставка в обратном порядке.
+      // В копиях до 1.4 этих настроек нет: оставляем текущие.
+      final kept = await (db.select(db.settingEntries)
+            ..where((t) => t.key.isIn(['language', 'onboarded'])))
+          .get();
       await db.delete(db.workoutSets).go();
       await db.delete(db.sessionExercises).go();
       await db.delete(db.sessions).go();
@@ -121,8 +127,13 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
         b.insertAll(db.workoutSets, sets);
         b.insertAll(db.settingEntries, settings);
       });
+      await db.fillExerciseKeys();
+      await db.addMissingSeedExercises();
+      for (final entry in kept) {
+        await db.into(db.settingEntries).insert(entry, mode: InsertMode.insertOrIgnore);
+      }
     });
   } catch (_) {
-    throw const BackupException('Файл копии повреждён. Данные не изменены');
+    throw const BackupException(BackupError.corrupted);
   }
 }

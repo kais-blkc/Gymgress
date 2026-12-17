@@ -89,3 +89,22 @@ final restSecondsProvider = StreamProvider<int>(
 final isFreshProvider = StreamProvider<bool>(
   (ref) => ref.watch(repositoryProvider).watchIsFresh(),
 );
+
+const languageSettingKey = 'language';
+const onboardedSettingKey = 'onboarded';
+
+/// Пройден ли экран первого запуска.
+final onboardedProvider = StreamProvider<bool>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .watchSetting(onboardedSettingKey)
+      .map((v) => v != null),
+);
+
+/// Выбранный язык; null = как в системе.
+final languageProvider = StreamProvider<String?>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .watchSetting(languageSettingKey)
+      .map((v) => v == null || v == 'system' ? null : v),
+);

@@ -1,4 +1,7 @@
+import 'package:intl/intl.dart';
+
 import '../app/labels.dart';
+import '../l10n/l10n.dart';
 import 'summary.dart';
 import 'workout_repository.dart';
 
@@ -6,8 +9,9 @@ enum ExportRange { last, week, month }
 
 typedef ExportOptions = ({bool sets, bool compare, bool ask});
 
-String _date(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
+String _date(DateTime d, AppLocalizations l) => l.localeName == 'en'
+    ? DateFormat.MMMd('en').format(d)
+    : '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
 
 /// Текст для ИИ. null = за выбранный период нет ни одного подхода.
 ///
@@ -20,6 +24,7 @@ String? buildExport({
   required ExportOptions options,
   required DateTime until,
   required double weightStep,
+  required AppLocalizations l,
 }) {
   final end = DateTime(until.year, until.month, until.day);
   final past = log.where((d) => !d.day.isAfter(end)).toList();
@@ -35,34 +40,34 @@ String? buildExport({
   if (days.isEmpty) return null;
 
   final out = StringBuffer();
-  if (options.ask) out.writeln(_prompt(weightStep, plan));
+  if (options.ask) out.writeln(_prompt(weightStep, plan, l));
 
-  out.writeln('## Мои тренировки');
+  out.writeln(l.exMyWorkouts);
   if (range != ExportRange.last) {
-    out.writeln('Период: ${_date(start)}–${_date(end)}, тренировок: ${days.length}');
+    out.writeln(l.exPeriod(_date(start, l), _date(end, l), days.length));
   }
   for (final d in days) {
     out
       ..writeln()
-      ..writeln('${_date(d.day)}, ${d.name ?? 'Тренировка'}');
+      ..writeln('${_date(d.day, l)}, ${d.name ?? l.workout}');
     if (options.sets) {
       for (final e in d.exercises) {
         final t = e.exercise.tracking;
         out.writeln(
-          '- ${e.exercise.name} (${e.exercise.equipment.label.toLowerCase()}): '
-          '${e.sets.map((s) => formatSetShort(s, t)).join(', ')}',
+          '- ${e.exercise.title(l)} (${e.exercise.equipment.label(l).toLowerCase()}): '
+          '${e.sets.map((s) => formatSetShort(s, t, l)).join(', ')}',
         );
       }
     } else {
       final count = d.exercises.fold(0, (n, e) => n + e.sets.length);
-      out.writeln('- ${exercisesCount(d.exercises.length)}, ${setsCount(count)}');
+      out.writeln('- ${l.exercisesCount(d.exercises.length)}, ${l.setsCount(count)}');
     }
   }
 
   if (options.compare) {
     out
       ..writeln()
-      ..writeln('## Сравнение лучших подходов');
+      ..writeln(l.exCompare);
     final seen = <int>{};
     for (final d in days.reversed) {
       for (final e in d.exercises) {
@@ -78,9 +83,14 @@ String? buildExport({
             (times.length > 1 ? times.first : null);
         out.writeln(
           before == null
-              ? '- ${e.exercise.name}: делал один раз, ${formatSet(now.best, t)}'
-              : '- ${e.exercise.name}: было ${formatSet(before.best, t)} (${_date(before.day)}), '
-                    'стало ${formatSet(now.best, t)} (${_date(now.day)})',
+              ? l.exOnce(e.exercise.title(l), formatSet(now.best, t, l))
+              : l.exWasNow(
+                  e.exercise.title(l),
+                  formatSet(before.best, t, l),
+                  _date(before.day, l),
+                  formatSet(now.best, t, l),
+                  _date(now.day, l),
+                ),
         );
       }
     }
@@ -88,36 +98,18 @@ String? buildExport({
   return out.toString().trimRight();
 }
 
-String _prompt(double weightStep, List<PlanDay> plan) {
-  final out = StringBuffer('''
-Ты опытный тренер по силовым тренировкам. Ниже записи из моего дневника. Разбери их и помоги спланировать следующие тренировки.
-
-Как читать записи:
-- 50×12 значит 50 кг на 12 повторений, подходы идут в том порядке, в котором я их делал
-- просто число (15) значит повторения без веса, 1:30 значит время подхода
-- у гантелей обычно записан вес одной гантели
-
-Ответь по пунктам, коротко и с цифрами из записей:
-1. Что растёт.
-2. Где застой или откат, и какие у этого вероятные причины.
-3. Что делать на следующей тренировке: по каждому упражнению вес, подходы и повторения. Вес меняй шагом ${formatNumber(weightStep)} кг.
-4. Одна главная правка, которая даст больше всего.
-
-Правила:
-- Опирайся только на записи. Если данных мало для вывода, так и скажи.
-- Учитывай падение повторений от подхода к подходу: это признак усталости, а не обязательно регресса.
-- Ты не знаешь мой возраст, вес тела, сон, питание и травмы. Если от этого зависит совет, задай мне до трёх вопросов в конце.
-''');
+String _prompt(double weightStep, List<PlanDay> plan, AppLocalizations l) {
+  final out = StringBuffer(l.exPrompt(formatNumber(weightStep, l)));
   final training = plan.where((d) => !d.day.isRest && d.exercises.isNotEmpty);
   if (training.isNotEmpty) {
-    out.writeln('\n## Мой план на неделю');
-    const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    out.writeln('\n${l.exMyPlan}');
+    final names = l.weekdayShortNames;
     for (final d in training) {
       final items = [
         for (final e in d.exercises)
-          [e.exercise.name, ?targetLabel(e.entry)].join(' '),
+          [e.exercise.title(l), ?targetLabel(e.entry, l)].join(' '),
       ];
-      out.writeln('- ${names[d.day.weekday - 1]}, ${d.day.name ?? 'Тренировка'}: ${items.join('; ')}');
+      out.writeln('- ${names[d.day.weekday - 1]}, ${d.day.name ?? l.workout}: ${items.join('; ')}');
     }
   }
   return out.toString();

@@ -1,8 +1,8 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/labels.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
@@ -14,30 +14,30 @@ class FinishScreen extends ConsumerWidget {
 
   final String day;
 
-  String _duration(DayView view) {
+  String _duration(DayView view, AppLocalizations l) {
     final s = view.session;
     final end = s?.finishedAt;
     // Тренировку, записанную задним числом, по часам не измерить.
     if (s == null || end == null || dayKey(s.startedAt) != day) return '—';
     final minutes = end.difference(s.startedAt).inMinutes;
-    return minutes < 60 ? '$minutes мин' : '${minutes ~/ 60} ч ${minutes % 60} мин';
+    return minutes < 60 ? l.minutesShort(minutes) : l.hoursMinutes(minutes ~/ 60, minutes % 60);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     return PageScaffold(
-      title: 'Тренировка завершена',
+      title: context.l10n.workoutFinished,
       child: ref.watch(dayProvider(day)).when(
         loading: () => const SizedBox.shrink(),
-        error: (e, _) => Text('Не удалось загрузить итог: $e'),
+        error: (e, _) => Text(context.l10n.summaryLoadError('$e')),
         data: (view) {
-          final better = improvements(view);
+          final better = improvements(view, context.l10n);
           final stats = [
-            ('Время', _duration(view)),
-            ('Тоннаж', '${formatNumber(tonnageKg(view))} кг'),
-            ('Подходы', '${view.setCount}'),
-            ('Улучшения', '${better.length}'),
+            (context.l10n.time, _duration(view, context.l10n)),
+            (context.l10n.statTonnage, '${formatNumber(tonnageKg(view), context.l10n)} ${context.l10n.unitKg}'),
+            (context.l10n.statSets, '${view.setCount}'),
+            (context.l10n.statImprovements, '${better.length}'),
           ];
           Widget stat((String, String) s) => Expanded(
             child: Container(
@@ -66,23 +66,23 @@ class FinishScreen extends ConsumerWidget {
                     Row(children: [stat(stats[2]), const SizedBox(width: 8), stat(stats[3])]),
                     if (better.isNotEmpty) ...[
                       const SizedBox(height: 24),
-                      Text('Лучше, чем в прошлый раз', style: TextStyle(fontSize: 14, color: c.mute)),
+                      Text(context.l10n.betterThanLast, style: TextStyle(fontSize: 14, color: c.mute)),
                       for (final b in better)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.emoji_events_outlined, color: c.good),
-                          title: Text(b.exercise.name),
+                          title: Text(b.exercise.title(context.l10n)),
                           trailing: Text(b.delta, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.good)),
                         ),
                     ],
                     const SizedBox(height: 24),
-                    Text('Все упражнения', style: TextStyle(fontSize: 14, color: c.mute)),
+                    Text(context.l10n.allExercises, style: TextStyle(fontSize: 14, color: c.mute)),
                     for (final e in view.exercises.where((e) => e.sets.isNotEmpty))
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(e.exercise.name),
-                        subtitle: Text(e.sets.map((s) => formatSetShort(valuesOf(s), e.exercise.tracking)).join(',  ')),
-                        trailing: Text(setsCount(e.sets.length), style: TextStyle(fontSize: 13, color: c.mute)),
+                        title: Text(e.exercise.title(context.l10n)),
+                        subtitle: Text(e.sets.map((s) => formatSetShort(valuesOf(s), e.exercise.tracking, context.l10n)).join(',  ')),
+                        trailing: Text(context.l10n.setsCount(e.sets.length), style: TextStyle(fontSize: 13, color: c.mute)),
                       ),
                   ],
                 ),
@@ -91,11 +91,11 @@ class FinishScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Row(
                   children: [
-                    Expanded(child: PillButton(label: 'Готово', accent: false, onPressed: () => context.go('/'))),
+                    Expanded(child: PillButton(label: context.l10n.done, accent: false, onPressed: () => context.go('/'))),
                     const SizedBox(width: 10),
                     Expanded(
                       child: PillButton(
-                        label: 'Экспорт в ИИ',
+                        label: context.l10n.exportToAi,
                         icon: Icons.auto_awesome_outlined,
                         onPressed: () => context.push('/export?day=$day'),
                       ),

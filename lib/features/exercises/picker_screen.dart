@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,21 +31,19 @@ class _PickerScreenState extends ConsumerState<PickerScreen> {
     super.dispose();
   }
 
-  static String _normalize(String s) => s.toLowerCase().replaceAll('ё', 'е');
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return PageScaffold(
-      title: 'Добавить упражнение',
+      title: context.l10n.addExercise,
       child: ref.watch(exercisesProvider).when(
         loading: () => const SizedBox.shrink(),
-        error: (e, _) => Text('Не удалось загрузить упражнения: $e'),
+        error: (e, _) => Text(context.l10n.exercisesLoadError('$e')),
         data: (all) {
-          final q = _normalize(_query.trim());
+          final q = _query.trim();
           // Поиск идёт по всем группам, фильтр по группе действует без запроса.
           final shown = all.where((e) => q.isNotEmpty
-              ? _normalize(e.name).contains(q)
+              ? e.matches(q)
               : _group == null || e.muscleGroup == _group).toList();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +52,7 @@ class _PickerScreenState extends ConsumerState<PickerScreen> {
                 controller: _search,
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  hintText: 'Поиск: жим, тяга, выпады…',
+                  hintText: context.l10n.searchHint,
                   prefixIcon: Icon(Icons.search, color: c.mute),
                   filled: true,
                   fillColor: c.tile,
@@ -68,11 +67,11 @@ class _PickerScreenState extends ConsumerState<PickerScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    SelectChip(label: 'Все', selected: _group == null, onTap: () => setState(() => _group = null)),
+                    SelectChip(label: context.l10n.all, selected: _group == null, onTap: () => setState(() => _group = null)),
                     for (final g in MuscleGroup.values)
                       Padding(
                         padding: const EdgeInsets.only(left: 6),
-                        child: SelectChip(label: g.label, selected: _group == g, onTap: () => setState(() => _group = g)),
+                        child: SelectChip(label: g.label(context.l10n), selected: _group == g, onTap: () => setState(() => _group = g)),
                       ),
                   ],
                 ),
@@ -103,7 +102,7 @@ class _PickerScreenState extends ConsumerState<PickerScreen> {
                           });
                         },
                         icon: const Icon(Icons.add),
-                        label: const Text('Создать своё упражнение'),
+                        label: Text(context.l10n.createCustomExercise),
                         style: TextButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                           foregroundColor: c.accentText,
@@ -116,7 +115,7 @@ class _PickerScreenState extends ConsumerState<PickerScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: PillButton(
-                  label: _picked.isEmpty ? 'Выбери упражнения' : 'Добавить ${exercisesCount(_picked.length)}',
+                  label: _picked.isEmpty ? context.l10n.pickExercises : context.l10n.addCount(_picked.length),
                   icon: _picked.isEmpty ? null : Icons.add,
                   onPressed: _picked.isEmpty ? null : () => context.pop(List<int>.of(_picked)),
                 ),
@@ -163,8 +162,8 @@ class _ExerciseRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(exercise.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-                      Text('${exercise.muscleGroup.label} · ${exercise.equipment.label}',
+                      Text(exercise.title(context.l10n), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                      Text('${exercise.muscleGroup.label(context.l10n)} · ${exercise.equipment.label(context.l10n)}',
                           style: TextStyle(fontSize: 13, color: c.mute)),
                     ],
                   ),

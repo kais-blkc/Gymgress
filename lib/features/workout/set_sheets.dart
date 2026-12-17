@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,7 @@ class _Keypad extends StatefulWidget {
 }
 
 class _KeypadState extends State<_Keypad> {
-  late String _value = formatNumber(widget.initial);
+  late String _value = formatNumber(widget.initial, context.l10n).replaceAll('.', ',');
   bool _fresh = true;
 
   void _tap(String key) => setState(() {
@@ -66,7 +67,7 @@ class _KeypadState extends State<_Keypad> {
         Text(widget.title, style: TextStyle(fontSize: 15, color: c.mute)),
         Text.rich(
           TextSpan(
-            text: _value.isEmpty ? '0' : _value,
+            text: _value.isEmpty ? '0' : _value.replaceAll(',', context.l10n.decimalSeparator),
             children: [
               TextSpan(text: ' ${widget.unit}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: c.mute)),
             ],
@@ -94,7 +95,7 @@ class _KeypadState extends State<_Keypad> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                               textStyle: const TextStyle(fontFamily: 'Onest', fontSize: 24, fontWeight: FontWeight.w500),
                             ),
-                            child: Text(keys[row * 3 + col]),
+                            child: Text(keys[row * 3 + col] == ',' ? context.l10n.decimalSeparator : keys[row * 3 + col]),
                           )),
                   ),
                 ],
@@ -103,7 +104,7 @@ class _KeypadState extends State<_Keypad> {
           ),
         const SizedBox(height: 12),
         PillButton(
-          label: 'Готово',
+          label: context.l10n.done,
           onPressed: () => Navigator.of(context).pop(double.tryParse(_value.replaceAll(',', '.'))),
         ),
       ],
@@ -146,7 +147,7 @@ class _FirstSetState extends State<_FirstSet> {
       padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
-          Pressable(scale: 0.88, child: IconButton(onPressed: minus, tooltip: 'Меньше', icon: const Icon(Icons.remove), style: style)),
+          Pressable(scale: 0.88, child: IconButton(onPressed: minus, tooltip: context.l10n.less, icon: const Icon(Icons.remove), style: style)),
           Expanded(
             child: InkWell(
               onTap: edit,
@@ -163,7 +164,7 @@ class _FirstSetState extends State<_FirstSet> {
               ),
             ),
           ),
-          Pressable(scale: 0.88, child: IconButton(onPressed: plus, tooltip: 'Больше', icon: const Icon(Icons.add), style: style)),
+          Pressable(scale: 0.88, child: IconButton(onPressed: plus, tooltip: context.l10n.more, icon: const Icon(Icons.add), style: style)),
         ],
       ),
     );
@@ -176,28 +177,28 @@ class _FirstSetState extends State<_FirstSet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.exercise.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+        Text(widget.exercise.title(context.l10n), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
-        Text('Первый раз, сравнивать пока не с чем', style: TextStyle(fontSize: 14, color: context.colors.mute)),
+        Text(context.l10n.firstTimeNote, style: TextStyle(fontSize: 14, color: context.colors.mute)),
         if (t == TrackingType.weightReps)
           _line(
-            value: formatNumber(_weight),
-            unit: 'кг',
+            value: formatNumber(_weight, context.l10n),
+            unit: context.l10n.unitKg,
             minus: () => setState(() => _weight = (_weight - widget.weightStep).clamp(0, 9999).toDouble()),
             plus: () => setState(() => _weight += widget.weightStep),
             edit: () async {
-              final v = await showKeypad(context, title: 'Вес', unit: 'кг', initial: _weight, decimal: true);
+              final v = await showKeypad(context, title: context.l10n.weight, unit: context.l10n.unitKg, initial: _weight, decimal: true);
               if (v != null && mounted) setState(() => _weight = v);
             },
           ),
         if (t != TrackingType.time)
           _line(
             value: '$_reps',
-            unit: 'повт.',
+            unit: context.l10n.unitReps,
             minus: () => setState(() => _reps = (_reps - 1).clamp(1, 9999)),
             plus: () => setState(() => _reps++),
             edit: () async {
-              final v = await showKeypad(context, title: 'Повторы', unit: 'повт.', initial: _reps.toDouble(), decimal: false);
+              final v = await showKeypad(context, title: context.l10n.reps, unit: context.l10n.unitReps, initial: _reps.toDouble(), decimal: false);
               if (v != null && mounted) setState(() => _reps = v.round());
             },
           ),
@@ -208,13 +209,13 @@ class _FirstSetState extends State<_FirstSet> {
             minus: () => setState(() => _seconds = (_seconds - 5).clamp(5, 86400)),
             plus: () => setState(() => _seconds += 5),
             edit: () async {
-              final v = await showKeypad(context, title: 'Время', unit: 'с', initial: _seconds.toDouble(), decimal: false);
+              final v = await showKeypad(context, title: context.l10n.time, unit: context.l10n.unitSec, initial: _seconds.toDouble(), decimal: false);
               if (v != null && mounted) setState(() => _seconds = v.round());
             },
           ),
           const SizedBox(height: 12),
           PillButton(
-            label: 'Секундомер',
+            label: context.l10n.stopwatch,
             icon: Icons.timer_outlined,
             accent: false,
             onPressed: () async {
@@ -225,7 +226,7 @@ class _FirstSetState extends State<_FirstSet> {
         ],
         const SizedBox(height: 18),
         PillButton(
-          label: 'Записать подход',
+          label: context.l10n.logSet,
           onPressed: () => Navigator.of(context).pop<SetValues>((
             weightKg: t == TrackingType.weightReps ? _weight : null,
             reps: t == TrackingType.time ? null : _reps,
@@ -268,7 +269,7 @@ class _StopwatchSheetState extends State<_StopwatchSheet> {
           style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w600)),
       const SizedBox(height: 16),
       PillButton(
-        label: _start == null ? 'Старт' : 'Стоп',
+        label: _start == null ? context.l10n.start : context.l10n.stop,
         icon: _start == null ? Icons.play_arrow : Icons.stop,
         onPressed: () {
           if (_start == null) {

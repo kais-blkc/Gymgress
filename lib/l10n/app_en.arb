@@ -1,0 +1,457 @@
+{
+  "@@locale": "en",
+  "back": "Back",
+  "done": "Done",
+  "workout": "Workout",
+  "rest": "Rest",
+  "settings": "Settings",
+  "progress": "Progress",
+  "exportToAi": "Export to AI",
+  "addExercise": "Add exercise",
+  "decimalSeparator": ".",
+  "unitKg": "kg",
+  "unitReps": "reps",
+  "unitSec": "s",
+  "unitTon": "t",
+  "weekdaysShort": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+  "weekdaysFull": "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
+  "exercisesCount": "{n, plural, one{{n} exercise} other{{n} exercises}}",
+  "@exercisesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCount": "{n, plural, one{{n} set} other{{n} sets}}",
+  "@setsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupBack": "Back",
+  "groupChest": "Chest",
+  "groupLegs": "Legs",
+  "groupArms": "Arms",
+  "groupShoulders": "Shoulders",
+  "groupAbs": "Abs",
+  "equipMachine": "Machine",
+  "equipDumbbell": "Dumbbells",
+  "equipBarbell": "Barbell",
+  "equipBodyweight": "Bodyweight",
+  "trackWeightReps": "Weight × reps",
+  "trackReps": "Reps",
+  "trackTime": "Time",
+  "howTo": "How to do: {name}",
+  "@howTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Close",
+  "thisWeek": "This week",
+  "lastWeek": "Last week",
+  "nextWeek": "Next week",
+  "week": "Week",
+  "editWeekPlan": "Edit week plan",
+  "previousWeekTooltip": "Previous week",
+  "nextWeekTooltip": "Next week",
+  "backToThisWeek": "Back to this week",
+  "startWorkout": "Start workout",
+  "continueWorkout": "Continue workout",
+  "dbOpenError": "Couldn't open the database: {error}",
+  "@dbOpenError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyThisWeekLabel": "this week only",
+  "onlyNextWeekLabel": "next week only",
+  "emptyTitle": "Set up your plan",
+  "emptyText": "Pick your training days and the exercises for each. The plan then repeats every week.",
+  "createPlan": "Create plan",
+  "logWithoutPlan": "Log without a plan",
+  "today": "Today",
+  "missed": "Missed",
+  "workoutLogged": "Workout logged",
+  "workoutStarted": "Workout started",
+  "weekPlan": "Week plan",
+  "planLoadError": "Couldn't load the plan: {error}",
+  "@planLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "changedThisDateOnly": "changed for this date only",
+  "dayLoadError": "Couldn't load the day: {error}",
+  "@dayLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hintOnlyDate": "Changes apply to {date} only. Other weeks stay as they are.",
+  "@hintOnlyDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hintDateOverridden": "{date} has its own changes, so edits here won't affect it.",
+  "@hintDateOverridden": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "everyWeek": "Every week",
+  "onlyNext": "Next week only",
+  "onlyThis": "This week only",
+  "resetDay": "Reset to usual",
+  "restDay": "Rest day",
+  "turnOffToPlan": "Turn the switch off\nto plan a workout",
+  "workoutName": "Workout name",
+  "workoutNameHint": "For example, back + biceps",
+  "noExercisesYet": "No exercises yet",
+  "drag": "Drag",
+  "setTargets": "Set sets and reps",
+  "removeExercise": "Remove exercise",
+  "fieldSets": "Sets",
+  "fieldRepsFrom": "Reps from",
+  "fieldRepsTo": "to",
+  "save": "Save",
+  "customExercise": "Custom exercise",
+  "fieldName": "Name",
+  "fieldNameHint": "For example, T-bar row",
+  "muscleGroup": "Muscle group",
+  "equipment": "Equipment",
+  "whatToLog": "What to log",
+  "saveExercise": "Save exercise",
+  "exercisesLoadError": "Couldn't load exercises: {error}",
+  "@exercisesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "Search: press, row, lunge…",
+  "all": "All",
+  "createCustomExercise": "Create your own exercise",
+  "pickExercises": "Pick exercises",
+  "addCount": "{n, plural, one{Add {n} exercise} other{Add {n} exercises}}",
+  "@addCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setDeleted": "Set deleted",
+  "undo": "Undo",
+  "whichWorkout": "Which workout are we doing?",
+  "noTrainingDays": "No training days in the plan yet",
+  "futureDay": "This day hasn't come yet. You can log sets on the day itself.",
+  "doAnotherWorkout": "Do a different workout",
+  "finishWorkout": "Finish workout",
+  "workoutSummary": "Workout summary",
+  "firstTime": "first time",
+  "lastTime": "last time {sets}",
+  "@lastTime": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "addSetTo": "Add set: {name}",
+  "@addSetTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "less": "Less",
+  "more": "More",
+  "lessOf": "Less: {what}",
+  "@lessOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "moreOf": "More: {what}",
+  "@moreOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "whatWeight": "weight",
+  "whatReps": "reps",
+  "whatTime": "time",
+  "weight": "Weight",
+  "reps": "Reps",
+  "time": "Time",
+  "deleteSet": "Delete set",
+  "firstTimeNote": "First time, nothing to compare with yet",
+  "stopwatch": "Stopwatch",
+  "logSet": "Log set",
+  "start": "Start",
+  "stop": "Stop",
+  "restOver": "Rest is over",
+  "next": "Continue",
+  "workoutFinished": "Workout finished",
+  "summaryLoadError": "Couldn't load the summary: {error}",
+  "@summaryLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "statTonnage": "Volume",
+  "statSets": "Sets",
+  "statImprovements": "Improvements",
+  "betterThanLast": "Better than last time",
+  "allExercises": "All exercises",
+  "minutesShort": "{m} min",
+  "@minutesShort": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{h} h {m} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "exercise": "Exercise",
+  "loadError": "Couldn't load: {error}",
+  "@loadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noRecordsYet": "No records yet",
+  "bestSet": "Best set",
+  "in3Months": "Last 3 months",
+  "workingWeight": "Working weight",
+  "repsInBest": "Reps in best set",
+  "timeOfBest": "Best set time",
+  "noRecords3Months": "No records in the last 3 months",
+  "chartAfterSecond": "The chart appears after your second workout with this exercise",
+  "history": "History",
+  "month": "Month",
+  "months3": "3 months",
+  "year": "Year",
+  "progressLoadError": "Couldn't load progress: {error}",
+  "@progressLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "progressEmpty": "Log your first workout\nand your progress will show up here",
+  "kpiWorkouts": "{n, plural, one{workout} other{workouts}}",
+  "@kpiWorkouts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiTonnage": "volume",
+  "kpiRecords": "{n, plural, one{record} other{records}}",
+  "@kpiRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tonnageByMonths": "Volume by month",
+  "tonnageByWeeks": "Volume by week",
+  "vsPrevious": "{change}% vs previous period",
+  "@vsPrevious": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "tonnageSemantics": "Volume: {values}",
+  "@tonnageSemantics": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "personalRecords": "Personal records",
+  "noRecordsInPeriod": "No records for this period",
+  "theme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "language": "Language",
+  "languageSystem": "System",
+  "weightStep": "Weight step, kg",
+  "restBetweenSets": "Rest between sets",
+  "attribution": "Exercise illustrations: Everkinetic and wger.de, CC BY-SA 4.0 and 3.0 (creativecommons.org/licenses/by-sa), modified. Some illustrations are AI-generated.",
+  "accentColor": "Accent color",
+  "bgDark": "Background in dark theme",
+  "bgLight": "Background in light theme",
+  "customColor": "Custom color",
+  "hue": "Hue",
+  "saturation": "Saturation",
+  "lightness": "Lightness",
+  "colorBlue": "Blue",
+  "colorPurple": "Purple",
+  "colorPink": "Pink",
+  "colorRed": "Red",
+  "colorOrange": "Orange",
+  "colorYellow": "Yellow",
+  "colorGreen": "Green",
+  "colorGraphite": "Graphite",
+  "colorBlack": "Black",
+  "colorNight": "Night",
+  "colorPine": "Pine",
+  "colorPlum": "Plum",
+  "colorWhite": "White",
+  "colorWarm": "Warm",
+  "colorCool": "Cool",
+  "colorMint": "Mint",
+  "colorLavender": "Lavender",
+  "backupSaved": "Backup saved",
+  "restoreTitle": "Restore from backup?",
+  "restoreText": "All workouts, the plan and settings in the app will be replaced with data from the file. This can't be undone.",
+  "cancel": "Cancel",
+  "replace": "Replace",
+  "dataRestored": "Data restored",
+  "saveBackup": "Save a backup",
+  "saveBackupText": "Plan, workouts and settings in one file",
+  "saveBackupError": "Couldn't save the backup",
+  "restoreBackup": "Restore from backup",
+  "restoreBackupText": "Replaces the data in the app",
+  "readFileError": "Couldn't read the file",
+  "backupNotBackup": "This isn't a Gymgress backup file",
+  "backupNewer": "This backup was made in a newer version. Update the app",
+  "backupCorrupted": "The backup file is damaged. Nothing was changed",
+  "copied": "Copied",
+  "copyError": "Couldn't copy",
+  "shareError": "Couldn't open sharing. Try copying instead",
+  "rangeLast": "Last workout",
+  "rangeThis": "This workout",
+  "exportSubtitle": "Text for ChatGPT, Claude or your coach",
+  "optSets": "Sets and weights",
+  "optCompare": "Comparison with before",
+  "optAsk": "Prompt for the AI",
+  "preview": "Preview",
+  "exportBuildError": "Couldn't build the text: {error}",
+  "@exportBuildError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportEmpty": "No sets logged for this period",
+  "copy": "Copy",
+  "share": "Share",
+  "exMyWorkouts": "## My workouts",
+  "exPeriod": "Period: {from}–{to}, workouts: {count}",
+  "@exPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exCompare": "## Best sets compared",
+  "exOnce": "- {name}: done once, {value}",
+  "@exOnce": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "exWasNow": "- {name}: was {before} ({beforeDate}), now {now} ({nowDate})",
+  "@exWasNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "beforeDate": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "nowDate": {
+        "type": "String"
+      }
+    }
+  },
+  "exMyPlan": "## My weekly plan",
+  "exPrompt": "You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of {step} kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don't know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n",
+  "@exPrompt": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseLanguage": "Choose your language",
+  "chooseTheme": "Choose a theme",
+  "changeLater": "You can change this later in settings",
+  "getStarted": "Get started",
+  "tipsTitle": "How it works",
+  "tipsSubtitle": "Just three steps",
+  "tipPlanTitle": "Make a plan",
+  "tipPlanText": "Tap the pencil at the top. For example: Monday is chest, Wednesday is legs",
+  "tipSetTitle": "Log at the gym",
+  "tipSetText": "Open the day. Finished a set? Tap the plus",
+  "tipProgressTitle": "Watch yourself grow",
+  "tipProgressText": "The “Progress” button at the bottom. For example: it was 40 kg, now it’s 50 kg",
+  "tipSettingsTitle": "Make it yours",
+  "tipSettingsText": "Tap the gear at the top. There you can change the theme, colors, language, weight step and rest time, and save a backup of your workouts"
+}

@@ -35,6 +35,15 @@ class $ExercisesTable extends Exercises
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<MuscleGroup, String> muscleGroup =
       GeneratedColumn<String>(
@@ -96,6 +105,7 @@ class $ExercisesTable extends Exercises
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    key,
     muscleGroup,
     equipment,
     tracking,
@@ -124,6 +134,12 @@ class $ExercisesTable extends Exercises
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
     }
     if (data.containsKey('is_custom')) {
       context.handle(
@@ -154,6 +170,10 @@ class $ExercisesTable extends Exercises
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      ),
       muscleGroup: $ExercisesTable.$convertermuscleGroup.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -199,6 +219,9 @@ class $ExercisesTable extends Exercises
 class Exercise extends DataClass implements Insertable<Exercise> {
   final int id;
   final String name;
+
+  /// Ключ встроенного упражнения: по нему перевод названия и иллюстрация. У своих null.
+  final String? key;
   final MuscleGroup muscleGroup;
   final Equipment equipment;
   final TrackingType tracking;
@@ -209,6 +232,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   const Exercise({
     required this.id,
     required this.name,
+    this.key,
     required this.muscleGroup,
     required this.equipment,
     required this.tracking,
@@ -220,6 +244,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || key != null) {
+      map['key'] = Variable<String>(key);
+    }
     {
       map['muscle_group'] = Variable<String>(
         $ExercisesTable.$convertermuscleGroup.toSql(muscleGroup),
@@ -244,6 +271,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     return ExercisesCompanion(
       id: Value(id),
       name: Value(name),
+      key: key == null && nullToAbsent ? const Value.absent() : Value(key),
       muscleGroup: Value(muscleGroup),
       equipment: Value(equipment),
       tracking: Value(tracking),
@@ -260,6 +288,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     return Exercise(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      key: serializer.fromJson<String?>(json['key']),
       muscleGroup: $ExercisesTable.$convertermuscleGroup.fromJson(
         serializer.fromJson<String>(json['muscleGroup']),
       ),
@@ -279,6 +308,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
+      'key': serializer.toJson<String?>(key),
       'muscleGroup': serializer.toJson<String>(
         $ExercisesTable.$convertermuscleGroup.toJson(muscleGroup),
       ),
@@ -296,6 +326,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   Exercise copyWith({
     int? id,
     String? name,
+    Value<String?> key = const Value.absent(),
     MuscleGroup? muscleGroup,
     Equipment? equipment,
     TrackingType? tracking,
@@ -304,6 +335,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   }) => Exercise(
     id: id ?? this.id,
     name: name ?? this.name,
+    key: key.present ? key.value : this.key,
     muscleGroup: muscleGroup ?? this.muscleGroup,
     equipment: equipment ?? this.equipment,
     tracking: tracking ?? this.tracking,
@@ -314,6 +346,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     return Exercise(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      key: data.key.present ? data.key.value : this.key,
       muscleGroup: data.muscleGroup.present
           ? data.muscleGroup.value
           : this.muscleGroup,
@@ -329,6 +362,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     return (StringBuffer('Exercise(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('key: $key, ')
           ..write('muscleGroup: $muscleGroup, ')
           ..write('equipment: $equipment, ')
           ..write('tracking: $tracking, ')
@@ -342,6 +376,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   int get hashCode => Object.hash(
     id,
     name,
+    key,
     muscleGroup,
     equipment,
     tracking,
@@ -354,6 +389,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       (other is Exercise &&
           other.id == this.id &&
           other.name == this.name &&
+          other.key == this.key &&
           other.muscleGroup == this.muscleGroup &&
           other.equipment == this.equipment &&
           other.tracking == this.tracking &&
@@ -364,6 +400,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<int> id;
   final Value<String> name;
+  final Value<String?> key;
   final Value<MuscleGroup> muscleGroup;
   final Value<Equipment> equipment;
   final Value<TrackingType> tracking;
@@ -372,6 +409,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   const ExercisesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.key = const Value.absent(),
     this.muscleGroup = const Value.absent(),
     this.equipment = const Value.absent(),
     this.tracking = const Value.absent(),
@@ -381,6 +419,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   ExercisesCompanion.insert({
     this.id = const Value.absent(),
     required String name,
+    this.key = const Value.absent(),
     required MuscleGroup muscleGroup,
     required Equipment equipment,
     required TrackingType tracking,
@@ -393,6 +432,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   static Insertable<Exercise> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<String>? key,
     Expression<String>? muscleGroup,
     Expression<String>? equipment,
     Expression<String>? tracking,
@@ -402,6 +442,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (key != null) 'key': key,
       if (muscleGroup != null) 'muscle_group': muscleGroup,
       if (equipment != null) 'equipment': equipment,
       if (tracking != null) 'tracking': tracking,
@@ -413,6 +454,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   ExercisesCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
+    Value<String?>? key,
     Value<MuscleGroup>? muscleGroup,
     Value<Equipment>? equipment,
     Value<TrackingType>? tracking,
@@ -422,6 +464,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     return ExercisesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      key: key ?? this.key,
       muscleGroup: muscleGroup ?? this.muscleGroup,
       equipment: equipment ?? this.equipment,
       tracking: tracking ?? this.tracking,
@@ -438,6 +481,9 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
     }
     if (muscleGroup.present) {
       map['muscle_group'] = Variable<String>(
@@ -468,6 +514,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     return (StringBuffer('ExercisesCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('key: $key, ')
           ..write('muscleGroup: $muscleGroup, ')
           ..write('equipment: $equipment, ')
           ..write('tracking: $tracking, ')
@@ -3330,6 +3377,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<int> id,
   required String name,
+  Value<String?> key,
   required MuscleGroup muscleGroup,
   required Equipment equipment,
   required TrackingType tracking,
@@ -3339,6 +3387,7 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<int> id,
   Value<String> name,
+  Value<String?> key,
   Value<MuscleGroup> muscleGroup,
   Value<Equipment> equipment,
   Value<TrackingType> tracking,
@@ -3407,6 +3456,11 @@ class $$ExercisesTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3508,6 +3562,11 @@ class $$ExercisesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get muscleGroup => $composableBuilder(
     column: $table.muscleGroup,
     builder: (column) => ColumnOrderings(column),
@@ -3548,6 +3607,9 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<MuscleGroup, String> get muscleGroup =>
       $composableBuilder(
@@ -3651,6 +3713,7 @@ class $$ExercisesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> key = const Value.absent(),
                 Value<MuscleGroup> muscleGroup = const Value.absent(),
                 Value<Equipment> equipment = const Value.absent(),
                 Value<TrackingType> tracking = const Value.absent(),
@@ -3659,6 +3722,7 @@ class $$ExercisesTableTableManager
               }) => ExercisesCompanion(
                 id: id,
                 name: name,
+                key: key,
                 muscleGroup: muscleGroup,
                 equipment: equipment,
                 tracking: tracking,
@@ -3669,6 +3733,7 @@ class $$ExercisesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
+                Value<String?> key = const Value.absent(),
                 required MuscleGroup muscleGroup,
                 required Equipment equipment,
                 required TrackingType tracking,
@@ -3677,6 +3742,7 @@ class $$ExercisesTableTableManager
               }) => ExercisesCompanion.insert(
                 id: id,
                 name: name,
+                key: key,
                 muscleGroup: muscleGroup,
                 equipment: equipment,
                 tracking: tracking,

@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:gymgress/l10n/l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymgress/data/db/database.dart';
@@ -5,6 +8,8 @@ import 'package:gymgress/data/progress.dart';
 import 'package:gymgress/data/workout_repository.dart';
 
 SetValues wr(double w, int r) => (weightKg: w, reps: r, seconds: null);
+
+final ru = lookupAppLocalizations(const Locale('ru'));
 
 void main() {
   const ex = Exercise(
@@ -43,14 +48,14 @@ void main() {
 
   test('прирост считается от лучшего до периода', () {
     final h = ExerciseHistory(ex, [day(10, 1, 50, 10), day(12, 1, 45, 10), day(12, 15, 52.5, 8)]);
-    expect(h.gainSince(DateTime(2026, 11, 23)), '+2,5 кг');
+    expect(h.gainSince(DateTime(2026, 11, 23), ru), '+2,5 кг');
   });
 
   test('без истории до периода прирост от первого дня, при спаде прироста нет', () {
     final grew = ExerciseHistory(ex, [day(12, 1, 40, 10), day(12, 15, 45, 10)]);
-    expect(grew.gainSince(DateTime(2026, 11, 23)), '+5 кг');
+    expect(grew.gainSince(DateTime(2026, 11, 23), ru), '+5 кг');
     final fell = ExerciseHistory(ex, [day(10, 1, 50, 10), day(12, 15, 45, 10)]);
-    expect(fell.gainSince(DateTime(2026, 11, 23)), isNull);
+    expect(fell.gainSince(DateTime(2026, 11, 23), ru), isNull);
   });
 
   test('сводка раскладывает тоннаж по неделям и не берёт будущее', () {

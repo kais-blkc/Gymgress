@@ -1,3 +1,4 @@
+import 'l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,7 @@ import 'data/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('ru');
+  await initializeDateFormatting();
   runApp(const ProviderScope(child: GymgressApp()));
 }
 
@@ -34,6 +35,24 @@ class _GymgressAppState extends ConsumerState<GymgressApp> {
     final accent = color(accentSettingKey);
     return MaterialApp.router(
       title: 'Gymgress',
+      locale: switch (ref.watch(languageProvider).value) {
+        final code? => Locale(code),
+        null => null,
+      },
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      // Незнакомый язык телефона → английский.
+      localeListResolutionCallback: (preferred, supported) {
+        for (final locale in preferred ?? const <Locale>[]) {
+          for (final s in supported) {
+            if (s.languageCode == locale.languageCode) return s;
+          }
+        }
+        return const Locale('en');
+      },
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light, accent: accent, bg: color(lightBgSettingKey)),
       darkTheme: buildTheme(Brightness.dark, accent: accent, bg: color(darkBgSettingKey)),

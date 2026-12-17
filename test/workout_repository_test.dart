@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:gymgress/l10n/l10n.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymgress/data/db/database.dart';
@@ -5,6 +8,8 @@ import 'package:gymgress/data/summary.dart';
 import 'package:gymgress/data/workout_repository.dart';
 
 SetValues wr(double w, int r) => (weightKg: w, reps: r, seconds: null);
+
+final ru = lookupAppLocalizations(const Locale('ru'));
 
 void main() {
   late AppDatabase db;
@@ -101,13 +106,13 @@ void main() {
     await repo.addSet(wed, 4, wr(22, 15));
     final view = await repo.loadDay(wed);
     expect(tonnageKg(view), 600 + 330);
-    expect(improvements(view).map((i) => i.delta), ['+2 повт.']);
+    expect(improvements(view, ru).map((i) => i.delta), ['+2 повт.']);
   });
 
   test('улучшения для повторов и времени', () {
-    expect(improvementOf((weightKg: null, reps: 9, seconds: null), (weightKg: null, reps: 8, seconds: null), TrackingType.reps), '+1 повт.');
-    expect(improvementOf((weightKg: null, reps: null, seconds: 50), (weightKg: null, reps: null, seconds: 45), TrackingType.time), '+5 с');
-    expect(improvementOf(wr(50, 10), wr(50, 10), TrackingType.weightReps), isNull);
+    expect(improvementOf((weightKg: null, reps: 9, seconds: null), (weightKg: null, reps: 8, seconds: null), TrackingType.reps, ru), '+1 повт.');
+    expect(improvementOf((weightKg: null, reps: null, seconds: 50), (weightKg: null, reps: null, seconds: 45), TrackingType.time, ru), '+5 с');
+    expect(improvementOf(wr(50, 10), wr(50, 10), TrackingType.weightReps, ru), isNull);
   });
 
   test('порядок в плане меняется', () async {

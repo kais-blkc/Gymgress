@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,11 +23,16 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     if (_busy) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     String? message;
     try {
       message = await action();
     } on BackupException catch (e) {
-      message = e.message;
+      message = switch (e.error) {
+        BackupError.notBackup => l.backupNotBackup,
+        BackupError.newerVersion => l.backupNewer,
+        BackupError.corrupted => l.backupCorrupted,
+      };
     } catch (e, stack) {
       FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack));
       message = failure;
@@ -49,7 +55,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       mimeType: 'application/json',
       bytes: bytes,
     );
-    return saved == null ? null : 'Копия сохранена';
+    return saved == null || !mounted ? null : context.l10n.backupSaved;
   }
 
   Future<String?> _restore() async {
@@ -61,26 +67,26 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Восстановить из копии?'),
-        content: const Text(
-          'Все тренировки, план и настройки в приложении заменятся данными из файла. Отменить это будет нельзя.',
+        title: Text(dialog.l10n.restoreTitle),
+        content: Text(
+          dialog.l10n.restoreText,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Отмена'),
+            child: Text(dialog.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(true),
             style: TextButton.styleFrom(foregroundColor: dialog.colors.danger),
-            child: const Text('Заменить'),
+            child: Text(dialog.l10n.replace),
           ),
         ],
       ),
     );
     if (ok != true) return null;
     await restoreBackup(db, bytes);
-    return 'Данные восстановлены';
+    return mounted ? context.l10n.dataRestored : null;
   }
 
   @override
@@ -114,10 +120,10 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       padding: const EdgeInsets.only(top: 4, bottom: 24),
       child: Column(
         children: [
-          row(Icons.save_alt, 'Сохранить копию', 'План, тренировки и настройки в один файл',
-              () => _run(_save, 'Не удалось сохранить копию')),
-          row(Icons.settings_backup_restore, 'Восстановить из копии', 'Заменит данные в приложении',
-              () => _run(_restore, 'Не удалось прочитать файл')),
+          row(Icons.save_alt, context.l10n.saveBackup, context.l10n.saveBackupText,
+              () => _run(_save, context.l10n.saveBackupError)),
+          row(Icons.settings_backup_restore, context.l10n.restoreBackup, context.l10n.restoreBackupText,
+              () => _run(_restore, context.l10n.readFileError)),
         ],
       ),
     );

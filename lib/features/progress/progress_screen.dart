@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/exercise_art.dart';
-import '../../app/labels.dart';
 import '../../app/motion.dart';
 import '../../app/segmented.dart';
 import '../../app/theme.dart';
@@ -15,11 +15,11 @@ import '../../data/progress.dart';
 import '../../data/providers.dart';
 import '../../data/summary.dart';
 
-String shortDate(DateTime d) => DateFormat('d MMM', 'ru').format(d).replaceAll('.', '');
+String shortDate(DateTime d, AppLocalizations l) => DateFormat('d MMM', l.localeName).format(d).replaceAll('.', '');
 
-String _tonnage(double kg) => kg < 1000
-    ? '${formatNumber(kg.roundToDouble())} кг'
-    : '${formatNumber((kg / 100).round() / 10)} т';
+String _tonnage(double kg, AppLocalizations l) => kg < 1000
+    ? '${formatNumber(kg.roundToDouble(), l)} ${l.unitKg}'
+    : '${formatNumber((kg / 100).round() / 10, l)} ${l.unitTon}';
 
 class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key});
@@ -31,25 +31,19 @@ class ProgressScreen extends ConsumerStatefulWidget {
 class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   var _period = ProgressPeriod.month;
 
-  static const _labels = {
-    ProgressPeriod.month: 'Месяц',
-    ProgressPeriod.quarter: '3 месяца',
-    ProgressPeriod.year: 'Год',
-  };
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return PageScaffold(
-      title: 'Прогресс',
+      title: context.l10n.progress,
       child: ref.watch(historyProvider).when(
         loading: () => const SizedBox.shrink(),
-        error: (e, _) => Text('Не удалось загрузить прогресс: $e'),
+        error: (e, _) => Text(context.l10n.progressLoadError('$e')),
         data: (history) {
           if (history.isEmpty) {
             return Center(
               child: Text(
-                'Запиши первую тренировку,\nи прогресс появится здесь',
+                context.l10n.progressEmpty,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, color: c.mute),
               ),
@@ -63,33 +57,37 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               Segmented<ProgressPeriod>(
-                options: [for (final p in ProgressPeriod.values) (p, _labels[p]!)],
+                options: [for (final p in ProgressPeriod.values) (p, switch (p) {
+                  ProgressPeriod.month => context.l10n.month,
+                  ProgressPeriod.quarter => context.l10n.months3,
+                  ProgressPeriod.year => context.l10n.year,
+                })],
                 value: _period,
                 onChanged: (p) => setState(() => _period = p),
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
-                  _Kpi(Icons.calendar_today_outlined, '${s.workouts}', plural(s.workouts, 'тренировка', 'тренировки', 'тренировок')),
+                  _Kpi(Icons.calendar_today_outlined, '${s.workouts}', context.l10n.kpiWorkouts(s.workouts)),
                   const SizedBox(width: 8),
-                  _Kpi(Icons.fitness_center, _tonnage(s.tonnageKg), 'тоннаж'),
+                  _Kpi(Icons.fitness_center, _tonnage(s.tonnageKg, context.l10n), context.l10n.kpiTonnage),
                   const SizedBox(width: 8),
-                  _Kpi(Icons.emoji_events_outlined, '${s.records}', plural(s.records, 'рекорд', 'рекорда', 'рекордов')),
+                  _Kpi(Icons.emoji_events_outlined, '${s.records}', context.l10n.kpiRecords(s.records)),
                 ],
               ),
               const SizedBox(height: 22),
               Text(
-                _period == ProgressPeriod.year ? 'Тоннаж по месяцам' : 'Тоннаж по неделям',
+                _period == ProgressPeriod.year ? context.l10n.tonnageByMonths : context.l10n.tonnageByWeeks,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
               if (change != null)
                 Text(
-                  '${change > 0 ? '+' : change < 0 ? '−' : ''}${change.abs()}% к прошлому периоду',
+                  context.l10n.vsPrevious('${change > 0 ? '+' : change < 0 ? '−' : ''}${change.abs()}'),
                   style: TextStyle(fontSize: 13, color: change > 0 ? c.good : c.mute),
                 ),
               const SizedBox(height: 14),
               Semantics(
-                label: 'Тоннаж: ${s.bars.map(_tonnage).join(', ')}',
+                label: context.l10n.tonnageSemantics(s.bars.map((v) => _tonnage(v, context.l10n)).join(', ')),
                 child: SizedBox(
                   height: 140,
                   child: Row(
@@ -116,17 +114,17 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(shortDate(start), style: TextStyle(fontSize: 12, color: c.mute)),
-                  Text(shortDate(DateTime.now()), style: TextStyle(fontSize: 12, color: c.mute)),
+                  Text(shortDate(start, context.l10n), style: TextStyle(fontSize: 12, color: c.mute)),
+                  Text(shortDate(DateTime.now(), context.l10n), style: TextStyle(fontSize: 12, color: c.mute)),
                 ],
               ),
               const SizedBox(height: 22),
-              Text('Личные рекорды', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.mute)),
+              Text(context.l10n.personalRecords, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.mute)),
               const SizedBox(height: 6),
               if (s.exercises.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text('За этот период записей нет', style: TextStyle(fontSize: 15, color: c.mute)),
+                  child: Text(context.l10n.noRecordsInPeriod, style: TextStyle(fontSize: 15, color: c.mute)),
                 ),
               for (final h in s.exercises)
                 Pressable(scale: 0.98, child: InkWell(
@@ -143,8 +141,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(h.exercise.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-                              Text(DateFormat('d MMMM', 'ru').format(h.record!.day), style: TextStyle(fontSize: 13, color: c.mute)),
+                              Text(h.exercise.title(context.l10n), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                              Text(DateFormat('d MMMM', context.l10n.localeName).format(h.record!.day), style: TextStyle(fontSize: 13, color: c.mute)),
                             ],
                           ),
                         ),
@@ -152,8 +150,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(formatSet(h.record!.set, h.tracking), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                            if (h.gainSince(start) case final gain?)
+                            Text(formatSet(h.record!.set, h.tracking, context.l10n), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                            if (h.gainSince(start, context.l10n) case final gain?)
                               Text(gain, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.good)),
                           ],
                         ),

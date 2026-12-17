@@ -11,6 +11,9 @@ enum TrackingType { weightReps, reps, time }
 class Exercises extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 120)();
+
+  /// Ключ встроенного упражнения: по нему перевод названия и иллюстрация. У своих null.
+  TextColumn get key => text().nullable()();
   TextColumn get muscleGroup => textEnum<MuscleGroup>()();
   TextColumn get equipment => textEnum<Equipment>()();
   TextColumn get tracking => textEnum<TrackingType>()();

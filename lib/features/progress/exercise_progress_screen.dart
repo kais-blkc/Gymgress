@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,9 +20,9 @@ double _valueOf(SetValues v, TrackingType t) => switch (t) {
   TrackingType.time => (v.seconds ?? 0).toDouble(),
 };
 
-String _axisLabel(double v, TrackingType t) => switch (t) {
-  TrackingType.weightReps => '${formatNumber((v * 10).round() / 10)} кг',
-  TrackingType.reps => formatNumber((v * 10).round() / 10),
+String _axisLabel(double v, TrackingType t, AppLocalizations l) => switch (t) {
+  TrackingType.weightReps => '${formatNumber((v * 10).round() / 10, l)} ${l.unitKg}',
+  TrackingType.reps => formatNumber((v * 10).round() / 10, l),
   TrackingType.time => formatSeconds(v.round()),
 };
 
@@ -37,16 +38,16 @@ class ExerciseProgressScreen extends ConsumerWidget {
     final h = async.value?.where((h) => h.exercise.id == exerciseId).firstOrNull;
     if (h == null) {
       return PageScaffold(
-        title: 'Упражнение',
+        title: context.l10n.exercise,
         child: async.isLoading
             ? const SizedBox.shrink()
-            : Text(async.hasError ? 'Не удалось загрузить: ${async.error}' : 'Записей пока нет'),
+            : Text(async.hasError ? context.l10n.loadError('${async.error}') : context.l10n.noRecordsYet),
       );
     }
     final t = h.tracking;
     final start = ProgressPeriod.quarter.buckets(DateTime.now()).first;
     final recent = h.days.where((d) => !d.day.isBefore(start)).toList();
-    final gain = h.gainSince(start);
+    final gain = h.gainSince(start, context.l10n);
 
     Widget card(String label, String value, IconData icon, {bool accent = false, Color? color}) => Expanded(
       child: Container(
@@ -76,26 +77,26 @@ class ExerciseProgressScreen extends ConsumerWidget {
     );
 
     return PageScaffold(
-      title: h.exercise.name,
+      title: h.exercise.title(context.l10n),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          Text('${h.exercise.muscleGroup.label} · ${h.exercise.equipment.label}',
+          Text('${h.exercise.muscleGroup.label(context.l10n)} · ${h.exercise.equipment.label(context.l10n)}',
               style: TextStyle(fontSize: 14, color: c.mute)),
           const SizedBox(height: 18),
           Row(
             children: [
-              card('Лучший подход', formatSet(h.record!.set, t), Icons.emoji_events_outlined, accent: true),
+              card(context.l10n.bestSet, formatSet(h.record!.set, t, context.l10n), Icons.emoji_events_outlined, accent: true),
               const SizedBox(width: 8),
-              card('За 3 месяца', gain ?? '—', Icons.arrow_upward, color: gain == null ? c.mute : c.good),
+              card(context.l10n.in3Months, gain ?? '—', Icons.arrow_upward, color: gain == null ? c.mute : c.good),
             ],
           ),
           const SizedBox(height: 20),
           Text(
             switch (t) {
-              TrackingType.weightReps => 'Рабочий вес',
-              TrackingType.reps => 'Повторы в лучшем подходе',
-              TrackingType.time => 'Время лучшего подхода',
+              TrackingType.weightReps => context.l10n.workingWeight,
+              TrackingType.reps => context.l10n.repsInBest,
+              TrackingType.time => context.l10n.timeOfBest,
             },
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
           ),
@@ -105,8 +106,8 @@ class ExerciseProgressScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
                 recent.isEmpty
-                    ? 'За последние 3 месяца записей нет'
-                    : 'График появится после второй тренировки с этим упражнением',
+                    ? context.l10n.noRecords3Months
+                    : context.l10n.chartAfterSecond,
                 style: TextStyle(fontSize: 14, color: c.mute),
               ),
             )
@@ -122,6 +123,7 @@ class ExerciseProgressScreen extends ConsumerWidget {
                     values: [for (final d in recent) _valueOf(h.bestOf(d), t)],
                     tracking: t,
                     colors: c,
+                    l: context.l10n,
                     reveal: reveal,
                   ),
                 ),
@@ -131,33 +133,33 @@ class ExerciseProgressScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(shortDate(recent.first.day), style: TextStyle(fontSize: 12, color: c.mute)),
-                Text(shortDate(recent.last.day), style: TextStyle(fontSize: 12, color: c.mute)),
+                Text(shortDate(recent.first.day, context.l10n), style: TextStyle(fontSize: 12, color: c.mute)),
+                Text(shortDate(recent.last.day, context.l10n), style: TextStyle(fontSize: 12, color: c.mute)),
               ],
             ),
           ],
           const SizedBox(height: 20),
-          Text('История', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.mute)),
+          Text(context.l10n.history, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.mute)),
           const SizedBox(height: 6),
-          for (var i = h.days.length - 1; i >= 0; i--) _row(c, h, i),
+          for (var i = h.days.length - 1; i >= 0; i--) _row(c, context.l10n, h, i),
         ],
       ),
     );
   }
 
-  Widget _row(AppColors c, ExerciseHistory h, int i) {
+  Widget _row(AppColors c, AppLocalizations l, ExerciseHistory h, int i) {
     final d = h.days[i];
-    final delta = i == 0 ? null : improvementOf(h.bestOf(d), h.bestOf(h.days[i - 1]), h.tracking);
+    final delta = i == 0 ? null : improvementOf(h.bestOf(d), h.bestOf(h.days[i - 1]), h.tracking, l);
     return Container(
       constraints: const BoxConstraints(minHeight: 58),
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
       child: Row(
         children: [
-          SizedBox(width: 58, child: Text(shortDate(d.day), style: TextStyle(fontSize: 14, color: c.mute))),
+          SizedBox(width: 58, child: Text(shortDate(d.day, l), style: TextStyle(fontSize: 14, color: c.mute))),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(d.sets.map((s) => formatSetShort(s, h.tracking)).join(', '), style: const TextStyle(fontSize: 15)),
+            child: Text(d.sets.map((s) => formatSetShort(s, h.tracking, l)).join(', '), style: const TextStyle(fontSize: 15)),
           ),
           if (delta != null) ...[
             const SizedBox(width: 8),
@@ -175,7 +177,10 @@ class _LinePainter extends CustomPainter {
     required this.tracking,
     required this.colors,
     required this.reveal,
+    required this.l,
   });
+
+  final AppLocalizations l;
 
   /// Доля графика, уже показанная анимацией появления: 0..1.
   final double reveal;
@@ -203,7 +208,7 @@ class _LinePainter extends CustomPainter {
       canvas.drawLine(Offset(0, y(v)), Offset(right, y(v)), grid);
       final text = TextPainter(
         text: TextSpan(
-          text: _axisLabel(v, tracking),
+          text: _axisLabel(v, tracking, l),
           style: TextStyle(fontFamily: 'Onest', fontSize: 11, color: colors.mute),
         ),
         textDirection: TextDirection.ltr,
@@ -244,5 +249,5 @@ class _LinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinePainter old) =>
-      old.reveal != reveal || old.values.join(',') != values.join(',') || old.colors != colors || old.tracking != tracking;
+      old.reveal != reveal || old.l != l || old.values.join(',') != values.join(',') || old.colors != colors || old.tracking != tracking;
 }

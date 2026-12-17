@@ -12,7 +12,8 @@
 
 Сгенерированы ИИ специально для Gymgress (не из Everkinetic и не из wger):
 `plank`, `bodyweight_squat`, `bulgarian_split_squat`, `lever_row`, `hanging_leg_raise`,
-`reverse_pec_deck`.
+`reverse_pec_deck`, `machine_hip_thrust`, `barbell_hip_thrust`,
+`barbell_front_raise`.
 
 Изменения остальных: фон убран (рисунок переведён в прозрачную маску для окраски в цвет темы),
 изображения приведены к размеру 480×480 и переименованы. Производные файлы

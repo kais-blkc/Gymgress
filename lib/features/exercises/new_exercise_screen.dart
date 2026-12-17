@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,7 @@ class _NewExerciseScreenState extends ConsumerState<NewExerciseScreen> {
   Widget build(BuildContext context) {
     final valid = _name.text.trim().isNotEmpty;
     return PageScaffold(
-      title: 'Своё упражнение',
+      title: context.l10n.customExercise,
       child: Column(
         children: [
           Expanded(
@@ -74,22 +75,22 @@ class _NewExerciseScreenState extends ConsumerState<NewExerciseScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: 'Название',
-                    hintText: 'Например, тяга Т-грифа',
+                    labelText: context.l10n.fieldName,
+                    hintText: context.l10n.fieldNameHint,
                     counterText: '',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                 ),
-                _section('Группа мышц', MuscleGroup.values, _group, (v) => v.label, (v) => _group = v),
-                _section('Снаряд', Equipment.values, _equipment, (v) => v.label, (v) => _equipment = v),
-                _section('Что записываем', TrackingType.values, _tracking, (v) => v.label, (v) => _tracking = v),
+                _section(context.l10n.muscleGroup, MuscleGroup.values, _group, (v) => v.label(context.l10n), (v) => _group = v),
+                _section(context.l10n.equipment, Equipment.values, _equipment, (v) => v.label(context.l10n), (v) => _equipment = v),
+                _section(context.l10n.whatToLog, TrackingType.values, _tracking, (v) => v.label(context.l10n), (v) => _tracking = v),
               ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: PillButton(
-              label: 'Сохранить упражнение',
+              label: context.l10n.saveExercise,
               icon: Icons.check,
               onPressed: valid && !_saving ? _save : null,
             ),

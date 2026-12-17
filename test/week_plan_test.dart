@@ -218,6 +218,7 @@ void main() {
     await oldRepo.addSet(lastThu, 1, set);
     await old.customStatement('DROP TABLE day_overrides');
     await old.customStatement('DROP TABLE plan_snapshots');
+    await old.customStatement('ALTER TABLE exercises DROP COLUMN "key"');
     await old.customStatement('PRAGMA user_version = 1');
     await old.close();
 

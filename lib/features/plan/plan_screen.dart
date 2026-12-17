@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -9,11 +10,6 @@ import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
 import '../../data/workout_repository.dart';
-
-const weekdayShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-const weekdayFull = [
-  'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье',
-];
 
 class PlanScreen extends ConsumerWidget {
   const PlanScreen({super.key, this.week});
@@ -27,12 +23,12 @@ class PlanScreen extends ConsumerWidget {
     final monday = week == null ? mondayOf(DateTime.now()) : DateTime.parse(week!);
     final key = dayKey(monday);
     final sunday = DateTime(monday.year, monday.month, monday.day + 6);
-    final dayMonth = DateFormat('d MMMM', 'ru');
+    final dayMonth = DateFormat('d MMMM', context.l10n.localeName);
     return PageScaffold(
-      title: 'План недели',
+      title: context.l10n.weekPlan,
       child: ref.watch(planWeekProvider(key)).when(
         loading: () => const SizedBox.shrink(),
-        error: (e, _) => Text('Не удалось загрузить план: $e'),
+        error: (e, _) => Text(context.l10n.planLoadError('$e')),
         data: (days) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -59,7 +55,7 @@ class PlanScreen extends ConsumerWidget {
                             SizedBox(
                               width: 44,
                               child: Text(
-                                weekdayShort[d.day.weekday - 1],
+                                context.l10n.weekdayShortNames[d.day.weekday - 1],
                                 style: TextStyle(fontSize: 15, color: c.mute),
                               ),
                             ),
@@ -68,7 +64,7 @@ class PlanScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    d.day.isRest ? 'Отдых' : (d.day.name ?? 'Тренировка'),
+                                    d.day.isRest ? context.l10n.rest : (d.day.name ?? context.l10n.workout),
                                     style: TextStyle(
                                       fontSize: 17,
                                       fontWeight: d.day.isRest ? FontWeight.w400 : FontWeight.w500,
@@ -78,15 +74,15 @@ class PlanScreen extends ConsumerWidget {
                                   if (!d.day.isRest)
                                     Text(
                                       [
-                                        exercisesCount(d.exercises.length),
+                                        context.l10n.exercisesCount(d.exercises.length),
                                         if (d.groups.isNotEmpty)
-                                          d.groups.map((g) => g.label.toLowerCase()).join(', '),
+                                          d.groups.map((g) => g.label(context.l10n).toLowerCase()).join(', '),
                                       ].join(' · '),
                                       style: TextStyle(fontSize: 13, color: c.mute),
                                     ),
                                   if (changed)
                                     Text(
-                                      'изменён только на эту дату',
+                                      context.l10n.changedThisDateOnly,
                                       style: TextStyle(fontSize: 13, color: c.accentText),
                                     ),
                                 ],
@@ -103,7 +99,7 @@ class PlanScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: PillButton(
-                label: 'Готово',
+                label: context.l10n.done,
                 icon: Icons.check,
                 onPressed: () => context.pop(),
               ),

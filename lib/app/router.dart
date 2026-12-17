@@ -1,4 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/providers.dart';
+import '../features/onboarding/onboarding_screen.dart';
 
 import '../features/exercises/new_exercise_screen.dart';
 import '../features/exercises/picker_screen.dart';
@@ -15,7 +20,17 @@ import '../features/workout/workout_screen.dart';
 GoRouter buildRouter() {
   return GoRouter(
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const WeekScreen()),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => Consumer(
+          builder: (context, ref, _) => ref.watch(onboardedProvider).when(
+            loading: () => const Scaffold(),
+            // Ошибку базы покажет главный экран.
+            error: (_, _) => const WeekScreen(),
+            data: (done) => done ? const WeekScreen() : const OnboardingScreen(),
+          ),
+        ),
+      ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(
         path: '/day/:date',

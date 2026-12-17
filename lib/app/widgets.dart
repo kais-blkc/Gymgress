@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,7 +54,7 @@ class PageScaffold extends StatelessWidget {
             children: [
               RoundIconButton(
                 icon: Icons.chevron_left,
-                label: 'Назад',
+                label: context.l10n.back,
                 onPressed: () => context.canPop() ? context.pop() : context.go('/'),
               ),
               const SizedBox(height: 10),

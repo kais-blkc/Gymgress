@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +14,6 @@ import '../../app/widgets.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../data/workout_repository.dart';
-import 'plan_screen.dart';
 
 class PlanDayScreen extends ConsumerStatefulWidget {
   const PlanDayScreen({super.key, required this.weekday, this.week});
@@ -45,20 +45,20 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
     final monday = widget.week == null ? mondayOf(DateTime.now()) : DateTime.parse(widget.week!);
     final isNextWeek = monday.isAfter(mondayOf(DateTime.now()));
     return PageScaffold(
-      title: weekdayFull[w - 1],
+      title: context.l10n.weekdayFullNames[w - 1],
       child: ref.watch(planWeekProvider(dayKey(monday))).when(
         loading: () => const SizedBox.shrink(),
-        error: (e, _) => Text('Не удалось загрузить день: $e'),
+        error: (e, _) => Text(context.l10n.dayLoadError('$e')),
         data: (days) {
           final entry = days[w - 1];
           final onlyMode = _onlyPicked ?? entry.only != null;
           final only = onlyMode ? entry.date : null;
           final d = onlyMode ? (entry.only ?? entry.every) : entry.every;
-          final date = DateFormat('d MMMM', 'ru').format(entry.date);
+          final date = DateFormat('d MMMM', context.l10n.localeName).format(entry.date);
           final hint = onlyMode
-              ? 'Изменения только на $date. Остальные недели останутся как были.'
+              ? context.l10n.hintOnlyDate(date)
               : entry.only != null
-                  ? 'На $date этот день изменён отдельно, правки отсюда туда не попадут.'
+                  ? context.l10n.hintDateOverridden(date)
                   : null;
           final scope = Padding(
             padding: const EdgeInsets.only(bottom: 14),
@@ -70,8 +70,8 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
                   accent: true,
                   height: 44,
                   options: [
-                    (false, 'Каждую неделю'),
-                    (true, isNextWeek ? 'Только следующую' : 'Только эту'),
+                    (false, context.l10n.everyWeek),
+                    (true, isNextWeek ? context.l10n.onlyNext : context.l10n.onlyThis),
                   ],
                   value: onlyMode,
                   onChanged: (v) {
@@ -99,7 +99,7 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
                         }
                       },
                       icon: const Icon(Icons.undo, size: 18),
-                      label: const Text('Вернуть как обычно'),
+                      label: Text(context.l10n.resetDay),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 44),
                         padding: EdgeInsets.zero,
@@ -118,8 +118,8 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
             ),
             child: Row(
               children: [
-                const Expanded(
-                  child: Text('День отдыха', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                Expanded(
+                  child: Text(context.l10n.restDay, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                 ),
                 Switch(value: d.day.isRest, onChanged: (v) => repo.setRest(w, v, only: only)),
               ],
@@ -133,7 +133,7 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
                 Expanded(
                   child: Center(
                     child: Text(
-                      'Выключи переключатель,\nчтобы назначить тренировку',
+                      context.l10n.turnOffToPlan,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: c.mute),
                     ),
@@ -157,8 +157,8 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (v) => repo.setDayName(w, v, only: only),
                   decoration: InputDecoration(
-                    labelText: 'Название тренировки',
-                    hintText: 'Например, спина + бицепс',
+                    labelText: context.l10n.workoutName,
+                    hintText: context.l10n.workoutNameHint,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                 ),
@@ -168,7 +168,7 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
                   children: [
                     for (final g in MuscleGroup.values)
                       SelectChip(
-                        label: g.label,
+                        label: g.label(context.l10n),
                         selected: d.groups.contains(g),
                         onTap: () => repo.toggleDayGroup(w, g, only: only),
                       ),
@@ -176,7 +176,7 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  d.exercises.isEmpty ? 'Упражнений пока нет' : exercisesCount(d.exercises.length),
+                  d.exercises.isEmpty ? context.l10n.noExercisesYet : context.l10n.exercisesCount(d.exercises.length),
                   style: TextStyle(fontSize: 13, color: c.mute),
                 ),
                 const SizedBox(height: 4),
@@ -185,7 +185,7 @@ class _PlanDayScreenState extends ConsumerState<PlanDayScreen> {
             footer: Padding(
               padding: const EdgeInsets.only(top: 10),
               child: PillButton(
-                label: 'Добавить упражнение',
+                label: context.l10n.addExercise,
                 icon: Icons.add,
                 accent: false,
                 onPressed: () async {
@@ -223,7 +223,7 @@ class _Row extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final target = targetLabel(item.entry);
+    final target = targetLabel(item.entry, context.l10n);
     return Container(
       constraints: const BoxConstraints(minHeight: 64),
       decoration: BoxDecoration(
@@ -237,7 +237,7 @@ class _Row extends ConsumerWidget {
             child: SizedBox(
               width: 36,
               height: 48,
-              child: Icon(Icons.drag_indicator, color: c.mute, semanticLabel: 'Перетащить'),
+              child: Icon(Icons.drag_indicator, color: c.mute, semanticLabel: context.l10n.drag),
             ),
           ),
           ExerciseTile(item.exercise),
@@ -255,9 +255,9 @@ class _Row extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.exercise.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                    Text(item.exercise.title(context.l10n), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                     Text(
-                      target ?? 'Задать подходы и повторы',
+                      target ?? context.l10n.setTargets,
                       style: TextStyle(fontSize: 13, color: target == null ? c.accentText : c.mute),
                     ),
                   ],
@@ -266,7 +266,7 @@ class _Row extends ConsumerWidget {
             )),
           ),
           IconButton(
-            tooltip: 'Убрать упражнение',
+            tooltip: context.l10n.removeExercise,
             icon: Icon(Icons.close, size: 20, color: c.mute),
             onPressed: () => ref
                 .read(repositoryProvider)
@@ -325,22 +325,22 @@ class _TargetSheetState extends ConsumerState<_TargetSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.item.exercise.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+            Text(widget.item.exercise.title(context.l10n), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             const SizedBox(height: 18),
-            _field(_sets, 'Подходов'),
+            _field(_sets, context.l10n.fieldSets),
             if (withReps) ...[
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _field(_min, 'Повторов от')),
+                  Expanded(child: _field(_min, context.l10n.fieldRepsFrom)),
                   const SizedBox(width: 10),
-                  Expanded(child: _field(_max, 'до')),
+                  Expanded(child: _field(_max, context.l10n.fieldRepsTo)),
                 ],
               ),
             ],
             const SizedBox(height: 18),
             PillButton(
-              label: 'Сохранить',
+              label: context.l10n.save,
               onPressed: () async {
                 var min = int.tryParse(_min.text), max = int.tryParse(_max.text);
                 if (min != null && max != null && min > max) (min, max) = (max, min);

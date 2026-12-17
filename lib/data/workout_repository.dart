@@ -107,7 +107,7 @@ class WeekDaySummary {
   const WeekDaySummary({
     required this.status,
     required this.date,
-    required this.title,
+    required this.name,
     required this.isRest,
     required this.plannedCount,
     required this.setCount,
@@ -120,7 +120,8 @@ class WeekDaySummary {
   final bool changed;
 
   final DateTime date;
-  final String title;
+  /// Название тренировки, если пользователь его задал.
+  final String? name;
   final bool isRest;
   final int plannedCount;
   final int setCount;
@@ -770,7 +771,7 @@ class WorkoutRepository {
         WeekDaySummary(
           status: status,
           date: date,
-          title: rest ? 'Отдых' : (view.name ?? 'Тренировка'),
+          name: rest ? null : view.name,
           isRest: rest,
           plannedCount: view.exercises.length,
           setCount: view.setCount,

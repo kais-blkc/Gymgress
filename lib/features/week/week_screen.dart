@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -42,7 +43,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
     // Арифметика по полям даты, а не через Duration: переход на летнее время.
     final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1) + _offset * 7);
     final sunday = DateTime(monday.year, monday.month, monday.day + 6);
-    final dayMonth = DateFormat('d MMMM', 'ru');
+    final dayMonth = DateFormat('d MMMM', context.l10n.localeName);
     final range = monday.month == sunday.month
         ? '${monday.day}–${dayMonth.format(sunday)}'
         : '${dayMonth.format(monday)} – ${dayMonth.format(sunday)}';
@@ -69,10 +70,10 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           switch (_offset) {
-                            0 => 'Эта неделя',
-                            -1 => 'Прошлая',
-                            1 => 'Следующая',
-                            _ => 'Неделя',
+                            0 => context.l10n.thisWeek,
+                            -1 => context.l10n.lastWeek,
+                            1 => context.l10n.nextWeek,
+                            _ => context.l10n.week,
                           },
                           style: const TextStyle(
                             fontSize: 30,
@@ -85,7 +86,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                     const SizedBox(width: 12),
                     RoundIconButton(
                       icon: Icons.edit_outlined,
-                      label: 'Редактировать план недели',
+                      label: context.l10n.editWeekPlan,
                       onPressed: () => context.push(
                         '/plan?week=${dayKey(mondayOf(now, _offset == 1 ? 1 : 0))}',
                       ),
@@ -93,7 +94,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                     const SizedBox(width: 8),
                     RoundIconButton(
                       icon: Icons.settings_outlined,
-                      label: 'Настройки',
+                      label: context.l10n.settings,
                       onPressed: () => context.push('/settings'),
                     ),
                   ],
@@ -103,7 +104,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
               Row(
                 children: [
                   IconButton(
-                    tooltip: 'Предыдущая неделя',
+                    tooltip: context.l10n.previousWeekTooltip,
                     icon: const Icon(Icons.chevron_left),
                     color: c.accentText,
                     onPressed: () => _go(_offset - 1),
@@ -116,7 +117,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Следующая неделя',
+                    tooltip: context.l10n.nextWeekTooltip,
                     icon: const Icon(Icons.chevron_right),
                     color: c.accentText,
                     disabledColor: c.line,
@@ -147,7 +148,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                   Expanded(
                     child: _BottomButton(
                       icon: Icons.trending_up,
-                      label: 'Прогресс',
+                      label: context.l10n.progress,
                       onPressed: () => context.push('/progress'),
                     ),
                   ),
@@ -155,7 +156,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                   Expanded(
                     child: _BottomButton(
                       icon: Icons.auto_awesome_outlined,
-                      label: 'Экспорт в ИИ',
+                      label: context.l10n.exportToAi,
                       onPressed: () => context.push('/export'),
                     ),
                   ),
@@ -174,7 +175,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
     if (_offset != 0) {
       button = _BottomButton(
         icon: Icons.today_outlined,
-        label: 'К этой неделе',
+        label: context.l10n.backToThisWeek,
         onPressed: () => _go(0),
       );
     } else {
@@ -186,7 +187,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
       if (!started && !ready) return const SizedBox(width: double.infinity);
       button = _BottomButton(
         icon: Icons.play_arrow_rounded,
-        label: started ? 'Продолжить тренировку' : 'Начать тренировку',
+        label: started ? context.l10n.continueWorkout : context.l10n.startWorkout,
         accent: true,
         onPressed: () => context.push('/day/${dayKey(today.date)}'),
       );
@@ -196,7 +197,7 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
 
   Widget _week(AsyncValue<List<WeekDaySummary>> async, DateTime now, bool fresh) {
     if (async.hasError) {
-      return Center(child: Text('Не удалось открыть базу: ${async.error}'));
+      return Center(child: Text(context.l10n.dbOpenError('${async.error}')));
     }
     final shown = _shown;
     if (shown == null) return const SizedBox.shrink();
@@ -237,8 +238,8 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
               changedLabel: !day.changed
                   ? null
                   : switch (shown.offset) {
-                      0 => 'только эта неделя',
-                      1 => 'только следующая',
+                      0 => context.l10n.onlyThisWeekLabel,
+                      1 => context.l10n.onlyNextWeekLabel,
                       _ => null,
                     },
             ),
@@ -269,21 +270,21 @@ class _EmptyPlan extends StatelessWidget {
               child: Icon(Icons.calendar_month_outlined, size: 32, color: c.accentText),
             ),
             const SizedBox(height: 20),
-            const Text('Составь план', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+            Text(context.l10n.emptyTitle, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(
-              'Выбери дни, в которые тренируешься, и упражнения на каждый. Дальше план будет повторяться сам.',
+              context.l10n.emptyText,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, height: 1.4, color: c.mute),
             ),
             const SizedBox(height: 24),
             PillButton(
-              label: 'Составить план',
+              label: context.l10n.createPlan,
               onPressed: () => context.push('/plan?week=${dayKey(mondayOf(now))}'),
             ),
             const SizedBox(height: 8),
             PillButton(
-              label: 'Записать без плана',
+              label: context.l10n.logWithoutPlan,
               accent: false,
               onPressed: () => context.push('/day/${dayKey(now)}'),
             ),
@@ -302,19 +303,18 @@ class _DayRow extends StatelessWidget {
   final WeekDaySummary day;
   final bool isToday;
 
-  static const _short = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final sub = [
-      if (isToday) 'Сегодня',
+      if (isToday) context.l10n.today,
       if (day.status == DayStatus.missed)
-        'Пропущено'
+        context.l10n.missed
       else if (day.setCount > 0)
-        setsCount(day.setCount)
+        context.l10n.setsCount(day.setCount)
       else if (!day.isRest)
-        exercisesCount(day.plannedCount),
+        context.l10n.exercisesCount(day.plannedCount),
     ].join(', ');
     return Pressable(
       scale: 0.98,
@@ -330,12 +330,12 @@ class _DayRow extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 50,
+                  width: 58,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '${_short[day.date.weekday - 1]} ${day.date.day}',
+                      '${context.l10n.weekdayShortNames[day.date.weekday - 1]} ${day.date.day}',
                       style: TextStyle(
                         fontSize: 15,
                         color: c.mute,
@@ -351,7 +351,7 @@ class _DayRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        day.title,
+                        day.isRest ? context.l10n.rest : (day.name ?? context.l10n.workout),
                         style: TextStyle(
                           fontSize: day.isRest ? 16 : 18,
                           fontWeight: day.isRest ? FontWeight.w400 : FontWeight.w500,
@@ -367,9 +367,9 @@ class _DayRow extends StatelessWidget {
                 ),
                 switch (day.status) {
                   DayStatus.done =>
-                    Icon(Icons.check_circle, size: 20, color: c.good, semanticLabel: 'Тренировка записана'),
+                    Icon(Icons.check_circle, size: 20, color: c.good, semanticLabel: context.l10n.workoutLogged),
                   DayStatus.started =>
-                    Icon(Icons.circle_outlined, size: 20, color: c.accentText, semanticLabel: 'Тренировка начата'),
+                    Icon(Icons.circle_outlined, size: 20, color: c.accentText, semanticLabel: context.l10n.workoutStarted),
                   DayStatus.missed || DayStatus.none => const SizedBox.shrink(),
                 },
               ],

@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -87,7 +88,7 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(left == 0 ? 'Отдых закончился' : 'Отдых', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.mute)),
+            Text(left == 0 ? context.l10n.restOver : context.l10n.rest, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.mute)),
             const SizedBox(height: 16),
             SizedBox.square(
               dimension: 212,
@@ -110,11 +111,11 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
             const SizedBox(height: 24),
             Row(
               children: [
-                Expanded(child: PillButton(label: '−15 с', accent: false, onPressed: () => notifier.shift(-15))),
+                Expanded(child: PillButton(label: '−15 ${context.l10n.unitSec}', accent: false, onPressed: () => notifier.shift(-15))),
                 const SizedBox(width: 8),
                 Expanded(
                   child: PillButton(
-                    label: '+30 с',
+                    label: '+30 ${context.l10n.unitSec}',
                     accent: false,
                     onPressed: () => left == 0 ? notifier.start(30) : notifier.shift(30),
                   ),
@@ -122,7 +123,7 @@ class _RestSheetState extends ConsumerState<_RestSheet> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: PillButton(
-                    label: 'Дальше',
+                    label: context.l10n.next,
                     onPressed: () {
                       notifier.clear();
                       Navigator.of(context).pop();

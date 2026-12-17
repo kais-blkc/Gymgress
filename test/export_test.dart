@@ -1,12 +1,19 @@
 import 'package:drift/native.dart';
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:gymgress/data/db/database.dart';
 import 'package:gymgress/data/export.dart';
 import 'package:gymgress/data/workout_repository.dart';
+import 'package:gymgress/l10n/l10n.dart';
 
 SetValues wr(double w, int r) => (weightKg: w, reps: r, seconds: null);
 
+final ru = lookupAppLocalizations(const Locale('ru'));
+
 void main() {
+  setUpAll(initializeDateFormatting);
   late AppDatabase db;
   late WorkoutRepository repo;
   final today = DateTime(2026, 12, 17);
@@ -31,7 +38,9 @@ void main() {
     bool compare = true,
     bool ask = false,
     DateTime? until,
+    AppLocalizations? l,
   }) async => buildExport(
+    l: l ?? ru,
     log: await repo.watchLog().first,
     plan: await repo.watchPlan().first,
     range: range,

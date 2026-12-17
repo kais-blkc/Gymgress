@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'db/database.dart';
 import 'summary.dart';
 import 'workout_repository.dart';
@@ -22,7 +23,7 @@ class ExerciseHistory {
     ({SetValues set, DateTime day})? best;
     for (final d in days) {
       final b = bestOf(d);
-      if (best == null || improvementOf(b, best.set, tracking) != null) {
+      if (best == null || isBetter(b, best.set, tracking)) {
         best = (set: b, day: d.day);
       }
     }
@@ -31,14 +32,14 @@ class ExerciseHistory {
 
   /// Прирост за период: лучший подход в периоде против лучшего до него,
   /// а если до него упражнение не делали, против первого дня в периоде.
-  String? gainSince(DateTime start) {
+  String? gainSince(DateTime start, AppLocalizations l) {
     final inside = days.where((d) => !d.day.isBefore(start)).toList();
     if (inside.isEmpty) return null;
     final before = days.where((d) => d.day.isBefore(start)).toList();
     final base = before.isEmpty
         ? bestOf(inside.first)
         : bestSet(before.map(bestOf), tracking)!;
-    return improvementOf(bestSet(inside.map(bestOf), tracking)!, base, tracking);
+    return improvementOf(bestSet(inside.map(bestOf), tracking)!, base, tracking, l);
   }
 
   /// Сколько дней начиная со [start] рекорд был побит. Первый раз не рекорд.
@@ -49,7 +50,7 @@ class ExerciseHistory {
       final b = bestOf(d);
       if (best == null) {
         best = b;
-      } else if (improvementOf(b, best, tracking) != null) {
+      } else if (isBetter(b, best, tracking)) {
         best = b;
         if (!d.day.isBefore(start)) count++;
       }

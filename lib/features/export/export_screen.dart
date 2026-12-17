@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,9 +35,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   Future<void> _copy(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) _say('Скопировано');
+      if (mounted) _say(context.l10n.copied);
     } on PlatformException {
-      if (mounted) _say('Не удалось скопировать');
+      if (mounted) _say(context.l10n.copyError);
     }
   }
 
@@ -44,7 +45,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     try {
       await SharePlus.instance.share(ShareParams(text: text));
     } on PlatformException {
-      if (mounted) _say('Не удалось открыть «Поделиться». Попробуй скопировать');
+      if (mounted) _say(context.l10n.shareError);
     }
   }
 
@@ -64,13 +65,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             options: (sets: _sets, compare: _compare, ask: _ask),
             until: widget.day == null ? DateTime.now() : DateTime.parse(widget.day!),
             weightStep: step.requireValue,
+            l: context.l10n,
           )
         : null;
 
     final ranges = {
-      ExportRange.last: widget.day == null ? 'Последняя тренировка' : 'Эта тренировка',
-      ExportRange.week: 'Неделя',
-      ExportRange.month: 'Месяц',
+      ExportRange.last: widget.day == null ? context.l10n.rangeLast : context.l10n.rangeThis,
+      ExportRange.week: context.l10n.week,
+      ExportRange.month: context.l10n.month,
     };
     Widget option(String label, bool value, void Function(bool) set) => SwitchListTile(
       title: Text(label, style: const TextStyle(fontSize: 15)),
@@ -79,11 +81,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
     );
 
     return PageScaffold(
-      title: 'Экспорт в ИИ',
+      title: context.l10n.exportToAi,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Текст для ChatGPT, Claude или своего тренера', style: TextStyle(fontSize: 15, color: c.mute)),
+          Text(context.l10n.exportSubtitle, style: TextStyle(fontSize: 15, color: c.mute)),
           const SizedBox(height: 14),
           Wrap(
             spacing: 6,
@@ -99,14 +101,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                option('Подходы и веса', _sets, (v) => _sets = v),
-                option('Сравнение с прошлым', _compare, (v) => _compare = v),
-                option('Вопрос для ИИ', _ask, (v) => _ask = v),
+                option(context.l10n.optSets, _sets, (v) => _sets = v),
+                option(context.l10n.optCompare, _compare, (v) => _compare = v),
+                option(context.l10n.optAsk, _ask, (v) => _ask = v),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          Text('Предпросмотр', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.mute)),
+          Text(context.l10n.preview, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.mute)),
           const SizedBox(height: 8),
           Expanded(
             child: Container(
@@ -121,10 +123,10 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                   width: double.infinity,
                   child: Text(
                     error != null
-                        ? 'Не удалось собрать текст: $error'
+                        ? context.l10n.exportBuildError('$error')
                         : !ready
                             ? ''
-                            : text ?? 'За этот период нет записанных подходов',
+                            : text ?? context.l10n.exportEmpty,
                     style: TextStyle(
                       fontFamily: text == null ? 'Onest' : 'monospace',
                       fontSize: 12.5,
@@ -142,7 +144,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               children: [
                 Expanded(
                   child: PillButton(
-                    label: 'Скопировать',
+                    label: context.l10n.copy,
                     icon: Icons.copy_outlined,
                     accent: false,
                     onPressed: text == null ? null : () => _copy(text),
@@ -151,7 +153,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: PillButton(
-                    label: 'Поделиться',
+                    label: context.l10n.share,
                     icon: Icons.ios_share,
                     onPressed: text == null ? null : () => _share(text),
                   ),

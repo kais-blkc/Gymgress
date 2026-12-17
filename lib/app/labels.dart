@@ -1,24 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/db/database.dart';
+import '../l10n/l10n.dart';
 
 extension MuscleGroupLabel on MuscleGroup {
-  String get label => switch (this) {
-    MuscleGroup.back => 'Спина',
-    MuscleGroup.chest => 'Грудь',
-    MuscleGroup.legs => 'Ноги',
-    MuscleGroup.arms => 'Руки',
-    MuscleGroup.shoulders => 'Плечи',
-    MuscleGroup.abs => 'Пресс',
+  String label(AppLocalizations l) => switch (this) {
+    MuscleGroup.back => l.groupBack,
+    MuscleGroup.chest => l.groupChest,
+    MuscleGroup.legs => l.groupLegs,
+    MuscleGroup.arms => l.groupArms,
+    MuscleGroup.shoulders => l.groupShoulders,
+    MuscleGroup.abs => l.groupAbs,
   };
 }
 
 extension EquipmentLabel on Equipment {
-  String get label => switch (this) {
-    Equipment.machine => 'Тренажёр',
-    Equipment.dumbbell => 'Гантели',
-    Equipment.barbell => 'Штанга',
-    Equipment.bodyweight => 'Свой вес',
+  String label(AppLocalizations l) => switch (this) {
+    Equipment.machine => l.equipMachine,
+    Equipment.dumbbell => l.equipDumbbell,
+    Equipment.barbell => l.equipBarbell,
+    Equipment.bodyweight => l.equipBodyweight,
   };
 
   IconData get icon => switch (this) {
@@ -30,25 +31,14 @@ extension EquipmentLabel on Equipment {
 }
 
 extension TrackingLabel on TrackingType {
-  String get label => switch (this) {
-    TrackingType.weightReps => 'Вес × повт.',
-    TrackingType.reps => 'Повторы',
-    TrackingType.time => 'Время',
+  String label(AppLocalizations l) => switch (this) {
+    TrackingType.weightReps => l.trackWeightReps,
+    TrackingType.reps => l.trackReps,
+    TrackingType.time => l.trackTime,
   };
 }
 
-String plural(int n, String one, String few, String many) {
-  final m10 = n % 10, m100 = n % 100;
-  if (m10 == 1 && m100 != 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
-  return many;
-}
-
-String exercisesCount(int n) =>
-    '$n ${plural(n, 'упражнение', 'упражнения', 'упражнений')}';
-String setsCount(int n) => '$n ${plural(n, 'подход', 'подхода', 'подходов')}';
-
-String? targetLabel(ProgramExercise e) {
+String? targetLabel(ProgramExercise e, AppLocalizations l) {
   final reps = switch ((e.targetRepsMin, e.targetRepsMax)) {
     (null, null) => null,
     (final a?, null) => '$a',
@@ -56,7 +46,7 @@ String? targetLabel(ProgramExercise e) {
     (final a?, final b?) => a == b ? '$a' : '$a–$b',
   };
   if (e.targetSets == null) return reps;
-  return reps == null ? setsCount(e.targetSets!) : '${e.targetSets} × $reps';
+  return reps == null ? l.setsCount(e.targetSets!) : '${e.targetSets} × $reps';
 }
 
 /// Понедельник недели, в которую попадает [d]; [weeks] сдвигает на недели.

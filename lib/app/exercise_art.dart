@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -7,66 +8,12 @@ import 'labels.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Имя встроенного упражнения → файлы `assets/exercises/<slug>_{1,2}.webp`.
-const exerciseArt = <String, String>{
-  'Тяга верхнего блока': 'lat_pulldown',
-  'Тяга горизонтального блока': 'seated_row',
-  'Тяга гантели в наклоне': 'dumbbell_row',
-  'Шраги с гантелями': 'dumbbell_shrug',
-  'Пуловер с гантелью': 'dumbbell_pullover',
-  'Тяга штанги в наклоне': 'barbell_row',
-  'Становая тяга': 'deadlift',
-  'Подтягивания': 'pull_up',
-  'Гиперэкстензия': 'hyperextension',
-  'Австралийские подтягивания': 'inverted_row',
-  'Жим в тренажёре сидя': 'machine_chest_press',
-  'Бабочка (пек-дек)': 'butterfly',
-  'Кроссовер': 'cable_crossover',
-  'Жим гантелей лёжа': 'dumbbell_bench_press',
-  'Жим гантелей на наклонной': 'incline_dumbbell_press',
-  'Разводка гантелей': 'dumbbell_fly',
-  'Жим штанги лёжа': 'bench_press',
-  'Жим штанги на наклонной': 'incline_bench_press',
-  'Отжимания': 'push_up',
-  'Отжимания на брусьях': 'dip',
-  'Жим ногами': 'leg_press',
-  'Разгибание ног': 'leg_extension',
-  'Сгибание ног лёжа': 'leg_curl',
-  'Гакк-присед': 'hack_squat',
-  'Выпады с гантелями': 'dumbbell_lunge',
-  'Румынская тяга с гантелями': 'romanian_deadlift',
-  'Гоблет-присед': 'goblet_squat',
-  'Присед со штангой': 'squat',
-  'Подъём на носки': 'calf_raise',
-  'Разгибание рук на блоке': 'triceps_pushdown',
-  'Сгибание рук на блоке': 'cable_curl',
-  'Скамья Скотта в тренажёре': 'machine_preacher_curl',
-  'Сгибание рук с гантелями': 'dumbbell_curl',
-  'Молотки': 'hammer_curl',
-  'Французский жим с гантелью': 'french_press',
-  'Подъём штанги на бицепс': 'barbell_curl',
-  'Обратные отжимания от скамьи': 'bench_dip',
-  'Узкие отжимания': 'close_push_up',
-  'Жим в тренажёре на плечи': 'machine_shoulder_press',
-  'Жим гантелей сидя': 'dumbbell_shoulder_press',
-  'Махи гантелями в стороны': 'lateral_raise',
-  'Армейский жим': 'military_press',
-  'Скручивания в тренажёре': 'cable_crunch',
-  'Скручивания': 'crunch',
-  'Рычажная тяга (Хаммер)': 'lever_row',
-  'Приседания': 'bodyweight_squat',
-  'Болгарские выпады': 'bulgarian_split_squat',
-  'Обратная бабочка': 'reverse_pec_deck',
-  'Подъём ног в висе': 'hanging_leg_raise',
-  'Планка': 'plank',
-};
-
 /// Рисунки из одного кадра: в упражнении нет движения.
 const singleFrameArt = {'plank'};
 
 int framesOf(String slug) => singleFrameArt.contains(slug) ? 1 : 2;
 
-String? artOf(Exercise e) => e.isCustom ? null : exerciseArt[e.name];
+String? artOf(Exercise e) => e.isCustom ? null : e.key;
 
 String artAsset(String slug, int frame) => 'assets/exercises/${slug}_$frame.webp';
 
@@ -86,7 +33,7 @@ class ExerciseTile extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: 'Как делать: ${exercise.name}',
+      label: context.l10n.howTo(exercise.title(context.l10n)),
       child: Material(
         color: c.tile,
         borderRadius: radius,
@@ -98,7 +45,7 @@ class ExerciseTile extends StatelessWidget {
               context: context,
               isScrollControlled: true,
               backgroundColor: c.sheet,
-              builder: (_) => _ArtSheet(name: exercise.name, slug: slug),
+              builder: (_) => _ArtSheet(name: exercise.title(context.l10n), slug: slug),
             );
           },
           child: SizedBox.square(
@@ -194,7 +141,7 @@ class _ArtSheetState extends State<_ArtSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              PillButton(label: 'Закрыть', accent: false, onPressed: () => Navigator.of(context).pop()),
+              PillButton(label: context.l10n.close, accent: false, onPressed: () => Navigator.of(context).pop()),
             ],
           ),
         ),
