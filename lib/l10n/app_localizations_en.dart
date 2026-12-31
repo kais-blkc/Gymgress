@@ -352,12 +352,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get less => 'Less';
-
-  @override
-  String get more => 'More';
-
-  @override
   String lessOf(String what) {
     return 'Less: $what';
   }
@@ -387,6 +381,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteSet => 'Delete set';
+
+  @override
+  String get removeWeight => 'Remove weight';
+
+  @override
+  String get addWeight => 'Add weight';
+
+  @override
+  String get extraWeight => 'Added weight';
 
   @override
   String get firstTimeNote => 'First time, nothing to compare with yet';
@@ -767,7 +770,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String exPrompt(String step) {
-    return 'You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of $step kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don\'t know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n';
+    return 'You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n- for bodyweight exercises (pull-ups, push-ups) only the added weight is logged: 10×8 means 10 kg on top of body weight\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of $step kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don\'t know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n';
   }
 
   @override

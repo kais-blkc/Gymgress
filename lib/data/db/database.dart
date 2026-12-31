@@ -28,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'gymgress'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +52,8 @@ class AppDatabase extends _$AppDatabase {
       });
     },
     onUpgrade: (m, from, to) async {
+      // Раньше остальных шагов: они читают упражнения уже по новой схеме.
+      if (from < 5) await m.addColumn(exercises, exercises.useWeight);
       if (from < 2) {
         await m.createTable(dayOverrides);
         await m.createTable(planSnapshots);

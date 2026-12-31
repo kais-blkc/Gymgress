@@ -183,8 +183,6 @@
       }
     }
   },
-  "less": "Less",
-  "more": "More",
   "lessOf": "Less: {what}",
   "@lessOf": {
     "placeholders": {
@@ -208,6 +206,9 @@
   "reps": "Reps",
   "time": "Time",
   "deleteSet": "Delete set",
+  "removeWeight": "Remove weight",
+  "addWeight": "Add weight",
+  "extraWeight": "Added weight",
   "firstTimeNote": "First time, nothing to compare with yet",
   "stopwatch": "Stopwatch",
   "logSet": "Log set",
@@ -432,7 +433,7 @@
     }
   },
   "exMyPlan": "## My weekly plan",
-  "exPrompt": "You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of {step} kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don't know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n",
+  "exPrompt": "You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n- for bodyweight exercises (pull-ups, push-ups) only the added weight is logged: 10×8 means 10 kg on top of body weight\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of {step} kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don't know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n",
   "@exPrompt": {
     "placeholders": {
       "step": {

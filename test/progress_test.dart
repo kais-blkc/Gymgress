@@ -18,6 +18,7 @@ void main() {
     muscleGroup: MuscleGroup.back,
     equipment: Equipment.machine,
     tracking: TrackingType.weightReps,
+    useWeight: true,
     isCustom: false,
     archived: false,
   );

@@ -17,6 +17,9 @@ class Exercises extends Table {
   TextColumn get muscleGroup => textEnum<MuscleGroup>()();
   TextColumn get equipment => textEnum<Equipment>()();
   TextColumn get tracking => textEnum<TrackingType>()();
+
+  /// Показывать ли поле веса. У упражнений со своим весом это дополнительный вес.
+  BoolColumn get useWeight => boolean().withDefault(const Constant(true))();
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
 
   /// Упражнение с историей не удаляем, а прячем.

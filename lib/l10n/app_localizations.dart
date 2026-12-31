@@ -694,18 +694,6 @@ abstract class AppLocalizations {
   /// **'Add set: {name}'**
   String addSetTo(String name);
 
-  /// No description provided for @less.
-  ///
-  /// In en, this message translates to:
-  /// **'Less'**
-  String get less;
-
-  /// No description provided for @more.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get more;
-
   /// No description provided for @lessOf.
   ///
   /// In en, this message translates to:
@@ -759,6 +747,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete set'**
   String get deleteSet;
+
+  /// No description provided for @removeWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove weight'**
+  String get removeWeight;
+
+  /// No description provided for @addWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Add weight'**
+  String get addWeight;
+
+  /// No description provided for @extraWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Added weight'**
+  String get extraWeight;
 
   /// No description provided for @firstTimeNote.
   ///
@@ -1423,7 +1429,7 @@ abstract class AppLocalizations {
   /// No description provided for @exPrompt.
   ///
   /// In en, this message translates to:
-  /// **'You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of {step} kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don\'t know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n'**
+  /// **'You are an experienced strength coach. Below are entries from my training log. Review them and help me plan my next workouts.\n\nHow to read the log:\n- 50×12 means 50 kg for 12 reps; sets are listed in the order I did them\n- a plain number (15) means reps without weight, 1:30 means the duration of a set\n- for dumbbells the weight is usually that of one dumbbell\n- for bodyweight exercises (pull-ups, push-ups) only the added weight is logged: 10×8 means 10 kg on top of body weight\n\nAnswer point by point, briefly and with numbers from the log:\n1. What is improving.\n2. Where I have stalled or slipped, and the likely reasons.\n3. What to do next workout: weight, sets and reps for each exercise. Change weight in steps of {step} kg.\n4. The one change that would make the biggest difference.\n\nRules:\n- Rely only on the log. If there is too little data for a conclusion, say so.\n- Account for reps dropping from set to set: that is a sign of fatigue, not necessarily regression.\n- You don\'t know my age, body weight, sleep, diet or injuries. If your advice depends on them, ask me up to three questions at the end.\n'**
   String exPrompt(String step);
 
   /// No description provided for @chooseLanguage.

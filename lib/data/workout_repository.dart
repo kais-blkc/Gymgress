@@ -28,9 +28,15 @@ class DayExercise {
 
   /// Что подставить в следующий подход. null = подставлять нечего, первый раз.
   SetValues? get suggestion {
-    if (sets.length < previous.length) return previous[sets.length];
-    if (sets.isNotEmpty) return valuesOf(sets.last);
-    return null;
+    final SetValues v;
+    if (sets.length < previous.length) {
+      v = previous[sets.length];
+    } else if (sets.isNotEmpty) {
+      v = valuesOf(sets.last);
+    } else {
+      return null;
+    }
+    return exercise.useWeight ? v : (weightKg: null, reps: v.reps, seconds: v.seconds);
   }
 }
 
@@ -436,9 +442,16 @@ class WorkoutRepository {
           muscleGroup: group,
           equipment: equipment,
           tracking: tracking,
+          // Выбрали «только повторы» или «время»: вес не навязываем.
+          useWeight: Value(tracking == TrackingType.weightReps),
           isCustom: const Value(true),
         ),
       );
+
+  /// Показывать ли поле веса у упражнения. Записанные подходы не меняются.
+  Future<void> setUseWeight(int exerciseId, bool value) =>
+      (db.update(db.exercises)..where((t) => t.id.equals(exerciseId)))
+          .write(ExercisesCompanion(useWeight: Value(value)));
 
   // ── Тренировка ──────────────────────────────────────────────────────────
 
@@ -608,20 +621,6 @@ class WorkoutRepository {
         for (final id in exerciseIds) {
           await _sessionExerciseId(session.id, id);
         }
-      });
-
-  /// Изменение относительно значения в базе: быстрые тапы не теряются.
-  Future<void> nudgeSet(int setId, {double weight = 0, int reps = 0, int seconds = 0}) =>
-      db.transaction(() async {
-        final s = await (db.select(
-          db.workoutSets,
-        )..where((t) => t.id.equals(setId))).getSingleOrNull();
-        if (s == null) return;
-        await updateSet(setId, (
-          weightKg: s.weightKg == null ? null : (s.weightKg! + weight).clamp(0, 9999).toDouble(),
-          reps: s.reps == null ? null : (s.reps! + reps).clamp(0, 9999),
-          seconds: s.seconds == null ? null : (s.seconds! + seconds).clamp(0, 86400),
-        ));
       });
 
   Future<void> updateSet(int setId, SetValues v) =>

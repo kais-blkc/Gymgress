@@ -70,7 +70,11 @@ Future<void> restoreBackup(AppDatabase db, Uint8List bytes) async {
   final List<DayOverride> overrides;
   final List<PlanSnapshot> snapshots;
   try {
-    exercises = read('exercises', Exercise.fromJson);
+    exercises = read(
+      'exercises',
+      // В копиях до 1.6 флага веса нет.
+      (row) => Exercise.fromJson({'useWeight': true, ...row}),
+    );
     days = read('programDays', ProgramDay.fromJson);
     groups = read('programDayGroups', ProgramDayGroup.fromJson);
     planned = read('programExercises', ProgramExercise.fromJson);

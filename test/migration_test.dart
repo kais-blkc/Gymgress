@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymgress/data/backup.dart';
 import 'package:gymgress/data/db/database.dart';
 import 'package:gymgress/data/db/seed_keys.dart';
+import 'package:gymgress/data/workout_repository.dart';
 
 void main() {
   Future<String?> language(AppDatabase db) => db.watchSetting('language').first;
@@ -35,6 +36,7 @@ void main() {
       'SELECT id, name, muscle_group, equipment, tracking, is_custom, archived FROM exercises ORDER BY id',
     ).get();
     await db.customStatement('ALTER TABLE exercises DROP COLUMN "key"');
+    await db.customStatement('ALTER TABLE exercises DROP COLUMN use_weight');
     await db.customStatement('PRAGMA user_version = 2');
     await db.close();
 
@@ -62,6 +64,7 @@ void main() {
 
     var db = AppDatabase(NativeDatabase(file));
     await (db.delete(db.exercises)..where((t) => t.key.isIn(added))).go();
+    await db.customStatement('ALTER TABLE exercises DROP COLUMN use_weight');
     await db.customStatement('PRAGMA user_version = 3');
     await db.close();
 
@@ -74,6 +77,24 @@ void main() {
     expect((await keys()).length, seedExerciseKeys.length);
   });
 
+  test('база от 1.5: вес появляется у всех, подходы целы', () async {
+    final dir = Directory.systemTemp.createTempSync('gymgress_migration');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/db.sqlite');
+
+    var db = AppDatabase(NativeDatabase(file));
+    await WorkoutRepository(db).addSet(DateTime(2026, 12, 16), 9, (weightKg: null, reps: 8, seconds: null));
+    final sets = await db.select(db.workoutSets).get();
+    await db.customStatement('ALTER TABLE exercises DROP COLUMN use_weight');
+    await db.customStatement('PRAGMA user_version = 4');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    expect((await db.select(db.exercises).get()).every((e) => e.useWeight), isTrue);
+    expect(await db.select(db.workoutSets).get(), sets);
+  });
+
   group('копия от 1.3.0', () {
     Future<void> restoreOld(AppDatabase db) async {
       final json = jsonDecode(utf8.decode(await createBackup(db))) as Map<String, dynamic>;
@@ -81,7 +102,9 @@ void main() {
         (e) => ((e as Map)['key'] as String).endsWith('_hip_thrust'),
       );
       for (final e in json['exercises'] as List) {
-        (e as Map).remove('key');
+        (e as Map)
+          ..remove('key')
+          ..remove('useWeight');
       }
       json['settings'] = [];
       await restoreBackup(db, utf8.encode(jsonEncode(json)));
@@ -93,6 +116,7 @@ void main() {
       await restoreOld(db);
       final all = await db.select(db.exercises).get();
       expect({for (final e in all) e.key}, seedExerciseKeys.values.toSet());
+      expect(all.every((e) => e.useWeight), isTrue);
     });
 
     test('не сбрасывает выбранный язык', () async {

@@ -71,6 +71,21 @@ class $ExercisesTable extends Exercises
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<TrackingType>($ExercisesTable.$convertertracking);
+  static const VerificationMeta _useWeightMeta = const VerificationMeta(
+    'useWeight',
+  );
+  @override
+  late final GeneratedColumn<bool> useWeight = GeneratedColumn<bool>(
+    'use_weight',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("use_weight" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _isCustomMeta = const VerificationMeta(
     'isCustom',
   );
@@ -109,6 +124,7 @@ class $ExercisesTable extends Exercises
     muscleGroup,
     equipment,
     tracking,
+    useWeight,
     isCustom,
     archived,
   ];
@@ -139,6 +155,12 @@ class $ExercisesTable extends Exercises
       context.handle(
         _keyMeta,
         key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    }
+    if (data.containsKey('use_weight')) {
+      context.handle(
+        _useWeightMeta,
+        useWeight.isAcceptableOrUnknown(data['use_weight']!, _useWeightMeta),
       );
     }
     if (data.containsKey('is_custom')) {
@@ -192,6 +214,10 @@ class $ExercisesTable extends Exercises
           data['${effectivePrefix}tracking'],
         )!,
       ),
+      useWeight: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}use_weight'],
+      )!,
       isCustom: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_custom'],
@@ -225,6 +251,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   final MuscleGroup muscleGroup;
   final Equipment equipment;
   final TrackingType tracking;
+
+  /// Показывать ли поле веса. У упражнений со своим весом это дополнительный вес.
+  final bool useWeight;
   final bool isCustom;
 
   /// Упражнение с историей не удаляем, а прячем.
@@ -236,6 +265,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     required this.muscleGroup,
     required this.equipment,
     required this.tracking,
+    required this.useWeight,
     required this.isCustom,
     required this.archived,
   });
@@ -262,6 +292,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
         $ExercisesTable.$convertertracking.toSql(tracking),
       );
     }
+    map['use_weight'] = Variable<bool>(useWeight);
     map['is_custom'] = Variable<bool>(isCustom);
     map['archived'] = Variable<bool>(archived);
     return map;
@@ -275,6 +306,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       muscleGroup: Value(muscleGroup),
       equipment: Value(equipment),
       tracking: Value(tracking),
+      useWeight: Value(useWeight),
       isCustom: Value(isCustom),
       archived: Value(archived),
     );
@@ -298,6 +330,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       tracking: $ExercisesTable.$convertertracking.fromJson(
         serializer.fromJson<String>(json['tracking']),
       ),
+      useWeight: serializer.fromJson<bool>(json['useWeight']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
       archived: serializer.fromJson<bool>(json['archived']),
     );
@@ -318,6 +351,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'tracking': serializer.toJson<String>(
         $ExercisesTable.$convertertracking.toJson(tracking),
       ),
+      'useWeight': serializer.toJson<bool>(useWeight),
       'isCustom': serializer.toJson<bool>(isCustom),
       'archived': serializer.toJson<bool>(archived),
     };
@@ -330,6 +364,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     MuscleGroup? muscleGroup,
     Equipment? equipment,
     TrackingType? tracking,
+    bool? useWeight,
     bool? isCustom,
     bool? archived,
   }) => Exercise(
@@ -339,6 +374,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     muscleGroup: muscleGroup ?? this.muscleGroup,
     equipment: equipment ?? this.equipment,
     tracking: tracking ?? this.tracking,
+    useWeight: useWeight ?? this.useWeight,
     isCustom: isCustom ?? this.isCustom,
     archived: archived ?? this.archived,
   );
@@ -352,6 +388,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           : this.muscleGroup,
       equipment: data.equipment.present ? data.equipment.value : this.equipment,
       tracking: data.tracking.present ? data.tracking.value : this.tracking,
+      useWeight: data.useWeight.present ? data.useWeight.value : this.useWeight,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
       archived: data.archived.present ? data.archived.value : this.archived,
     );
@@ -366,6 +403,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('muscleGroup: $muscleGroup, ')
           ..write('equipment: $equipment, ')
           ..write('tracking: $tracking, ')
+          ..write('useWeight: $useWeight, ')
           ..write('isCustom: $isCustom, ')
           ..write('archived: $archived')
           ..write(')'))
@@ -380,6 +418,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     muscleGroup,
     equipment,
     tracking,
+    useWeight,
     isCustom,
     archived,
   );
@@ -393,6 +432,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.muscleGroup == this.muscleGroup &&
           other.equipment == this.equipment &&
           other.tracking == this.tracking &&
+          other.useWeight == this.useWeight &&
           other.isCustom == this.isCustom &&
           other.archived == this.archived);
 }
@@ -404,6 +444,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<MuscleGroup> muscleGroup;
   final Value<Equipment> equipment;
   final Value<TrackingType> tracking;
+  final Value<bool> useWeight;
   final Value<bool> isCustom;
   final Value<bool> archived;
   const ExercisesCompanion({
@@ -413,6 +454,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.muscleGroup = const Value.absent(),
     this.equipment = const Value.absent(),
     this.tracking = const Value.absent(),
+    this.useWeight = const Value.absent(),
     this.isCustom = const Value.absent(),
     this.archived = const Value.absent(),
   });
@@ -423,6 +465,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     required MuscleGroup muscleGroup,
     required Equipment equipment,
     required TrackingType tracking,
+    this.useWeight = const Value.absent(),
     this.isCustom = const Value.absent(),
     this.archived = const Value.absent(),
   }) : name = Value(name),
@@ -436,6 +479,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<String>? muscleGroup,
     Expression<String>? equipment,
     Expression<String>? tracking,
+    Expression<bool>? useWeight,
     Expression<bool>? isCustom,
     Expression<bool>? archived,
   }) {
@@ -446,6 +490,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (muscleGroup != null) 'muscle_group': muscleGroup,
       if (equipment != null) 'equipment': equipment,
       if (tracking != null) 'tracking': tracking,
+      if (useWeight != null) 'use_weight': useWeight,
       if (isCustom != null) 'is_custom': isCustom,
       if (archived != null) 'archived': archived,
     });
@@ -458,6 +503,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<MuscleGroup>? muscleGroup,
     Value<Equipment>? equipment,
     Value<TrackingType>? tracking,
+    Value<bool>? useWeight,
     Value<bool>? isCustom,
     Value<bool>? archived,
   }) {
@@ -468,6 +514,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       muscleGroup: muscleGroup ?? this.muscleGroup,
       equipment: equipment ?? this.equipment,
       tracking: tracking ?? this.tracking,
+      useWeight: useWeight ?? this.useWeight,
       isCustom: isCustom ?? this.isCustom,
       archived: archived ?? this.archived,
     );
@@ -500,6 +547,9 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
         $ExercisesTable.$convertertracking.toSql(tracking.value),
       );
     }
+    if (useWeight.present) {
+      map['use_weight'] = Variable<bool>(useWeight.value);
+    }
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
@@ -518,6 +568,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('muscleGroup: $muscleGroup, ')
           ..write('equipment: $equipment, ')
           ..write('tracking: $tracking, ')
+          ..write('useWeight: $useWeight, ')
           ..write('isCustom: $isCustom, ')
           ..write('archived: $archived')
           ..write(')'))
@@ -3381,6 +3432,7 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   required MuscleGroup muscleGroup,
   required Equipment equipment,
   required TrackingType tracking,
+  Value<bool> useWeight,
   Value<bool> isCustom,
   Value<bool> archived,
 });
@@ -3391,6 +3443,7 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<MuscleGroup> muscleGroup,
   Value<Equipment> equipment,
   Value<TrackingType> tracking,
+  Value<bool> useWeight,
   Value<bool> isCustom,
   Value<bool> archived,
 });
@@ -3480,6 +3533,11 @@ class $$ExercisesTableFilterComposer
   get tracking => $composableBuilder(
     column: $table.tracking,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get useWeight => $composableBuilder(
+    column: $table.useWeight,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<bool> get isCustom => $composableBuilder(
@@ -3582,6 +3640,11 @@ class $$ExercisesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get useWeight => $composableBuilder(
+    column: $table.useWeight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isCustom => $composableBuilder(
     column: $table.isCustom,
     builder: (column) => ColumnOrderings(column),
@@ -3622,6 +3685,9 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<TrackingType, String> get tracking =>
       $composableBuilder(column: $table.tracking, builder: (column) => column);
+
+  GeneratedColumn<bool> get useWeight =>
+      $composableBuilder(column: $table.useWeight, builder: (column) => column);
 
   GeneratedColumn<bool> get isCustom =>
       $composableBuilder(column: $table.isCustom, builder: (column) => column);
@@ -3717,6 +3783,7 @@ class $$ExercisesTableTableManager
                 Value<MuscleGroup> muscleGroup = const Value.absent(),
                 Value<Equipment> equipment = const Value.absent(),
                 Value<TrackingType> tracking = const Value.absent(),
+                Value<bool> useWeight = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
               }) => ExercisesCompanion(
@@ -3726,6 +3793,7 @@ class $$ExercisesTableTableManager
                 muscleGroup: muscleGroup,
                 equipment: equipment,
                 tracking: tracking,
+                useWeight: useWeight,
                 isCustom: isCustom,
                 archived: archived,
               ),
@@ -3737,6 +3805,7 @@ class $$ExercisesTableTableManager
                 required MuscleGroup muscleGroup,
                 required Equipment equipment,
                 required TrackingType tracking,
+                Value<bool> useWeight = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
               }) => ExercisesCompanion.insert(
@@ -3746,6 +3815,7 @@ class $$ExercisesTableTableManager
                 muscleGroup: muscleGroup,
                 equipment: equipment,
                 tracking: tracking,
+                useWeight: useWeight,
                 isCustom: isCustom,
                 archived: archived,
               ),

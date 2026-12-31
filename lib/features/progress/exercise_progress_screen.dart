@@ -47,6 +47,10 @@ class ExerciseProgressScreen extends ConsumerWidget {
     final t = h.tracking;
     final start = ProgressPeriod.quarter.buckets(DateTime.now()).first;
     final recent = h.days.where((d) => !d.day.isBefore(start)).toList();
+    // Что рисуем на графике: вес, если он был, иначе повторы или время.
+    final axis = recent.any((d) => d.sets.any((s) => (s.weightKg ?? 0) > 0))
+        ? TrackingType.weightReps
+        : t == TrackingType.time ? TrackingType.time : TrackingType.reps;
     final gain = h.gainSince(start, context.l10n);
 
     Widget card(String label, String value, IconData icon, {bool accent = false, Color? color}) => Expanded(
@@ -93,7 +97,7 @@ class ExerciseProgressScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            switch (t) {
+            switch (axis) {
               TrackingType.weightReps => context.l10n.workingWeight,
               TrackingType.reps => context.l10n.repsInBest,
               TrackingType.time => context.l10n.timeOfBest,
@@ -120,8 +124,8 @@ class ExerciseProgressScreen extends ConsumerWidget {
                 curve: Curves.easeOutCubic,
                 builder: (_, reveal, _) => CustomPaint(
                   painter: _LinePainter(
-                    values: [for (final d in recent) _valueOf(h.bestOf(d), t)],
-                    tracking: t,
+                    values: [for (final d in recent) _valueOf(h.bestOf(d), axis)],
+                    tracking: axis,
                     colors: c,
                     l: context.l10n,
                     reveal: reveal,

@@ -22,6 +22,7 @@ void main() {
     muscleGroup: MuscleGroup.chest,
     equipment: Equipment.barbell,
     tracking: TrackingType.weightReps,
+    useWeight: true,
     isCustom: custom,
     archived: false,
   );

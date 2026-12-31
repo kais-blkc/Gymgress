@@ -349,12 +349,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get less => 'Azalt';
-
-  @override
-  String get more => 'Artır';
-
-  @override
   String lessOf(String what) {
     return 'Azalt: $what';
   }
@@ -384,6 +378,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteSet => 'Seti sil';
+
+  @override
+  String get removeWeight => 'Ağırlığı kaldır';
+
+  @override
+  String get addWeight => 'Ağırlık ekle';
+
+  @override
+  String get extraWeight => 'Ek ağırlık';
 
   @override
   String get firstTimeNote => 'İlk kez, henüz karşılaştıracak bir şey yok';
@@ -762,7 +765,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String exPrompt(String step) {
-    return 'Sen deneyimli bir kuvvet antrenörüsün. Aşağıda antrenman günlüğümden kayıtlar var. Bunları incele ve sonraki antrenmanlarımı planlamama yardım et.\n\nKayıtlar nasıl okunur:\n- 50×12, 50 kg ile 12 tekrar demek; setler yaptığım sırayla yazılı\n- tek bir sayı (15) ağırlıksız tekrar demek, 1:30 ise setin süresi\n- dambıllarda genelde tek dambılın ağırlığı yazılı\n\nMadde madde, kısa ve kayıtlardaki sayılarla cevap ver:\n1. Neler gelişiyor.\n2. Nerede takıldım veya geriledim, olası nedenleri neler.\n3. Sonraki antrenmanda ne yapmalıyım: her egzersiz için ağırlık, set ve tekrar. Ağırlığı $step kg adımlarla değiştir.\n4. En çok fark yaratacak tek değişiklik.\n\nKurallar:\n- Sadece kayıtlara dayan. Sonuç çıkarmak için veri azsa bunu söyle.\n- Setten sete tekrarların düşmesini hesaba kat: bu yorgunluk belirtisidir, mutlaka gerileme değildir.\n- Yaşımı, kilomu, uykumu, beslenmemi ve sakatlıklarımı bilmiyorsun. Tavsiyen bunlara bağlıysa sonunda bana en fazla üç soru sor.\n';
+    return 'Sen deneyimli bir kuvvet antrenörüsün. Aşağıda antrenman günlüğümden kayıtlar var. Bunları incele ve sonraki antrenmanlarımı planlamama yardım et.\n\nKayıtlar nasıl okunur:\n- 50×12, 50 kg ile 12 tekrar demek; setler yaptığım sırayla yazılı\n- tek bir sayı (15) ağırlıksız tekrar demek, 1:30 ise setin süresi\n- dambıllarda genelde tek dambılın ağırlığı yazılı\n- vücut ağırlığı egzersizlerinde (barfiks, şınav) sadece ek ağırlık yazılı: 10×8, vücut ağırlığına ek 10 kg demek\n\nMadde madde, kısa ve kayıtlardaki sayılarla cevap ver:\n1. Neler gelişiyor.\n2. Nerede takıldım veya geriledim, olası nedenleri neler.\n3. Sonraki antrenmanda ne yapmalıyım: her egzersiz için ağırlık, set ve tekrar. Ağırlığı $step kg adımlarla değiştir.\n4. En çok fark yaratacak tek değişiklik.\n\nKurallar:\n- Sadece kayıtlara dayan. Sonuç çıkarmak için veri azsa bunu söyle.\n- Setten sete tekrarların düşmesini hesaba kat: bu yorgunluk belirtisidir, mutlaka gerileme değildir.\n- Yaşımı, kilomu, uykumu, beslenmemi ve sakatlıklarımı bilmiyorsun. Tavsiyen bunlara bağlıysa sonunda bana en fazla üç soru sor.\n';
   }
 
   @override

@@ -66,10 +66,37 @@ void main() {
     expect((await repo.loadDay(wed)).exercises.first.suggestion, wr(47.5, 9));
   });
 
-  test('быстрые изменения складываются', () async {
-    final id = await repo.addSet(wed, 1, wr(50, 12));
-    await Future.wait([for (var i = 0; i < 5; i++) repo.nudgeSet(id, weight: 2.5)]);
-    expect((await repo.loadDay(wed)).exercises.first.sets.single.weightKg, 62.5);
+  test('вес убрали: записи целы, в новый подход не подставляется, можно вернуть', () async {
+    await repo.addSet(prevWed, 1, wr(50, 12));
+    await repo.setUseWeight(1, false);
+    var e = (await repo.loadDay(wed)).exercises.first;
+    expect(e.previous, [wr(50, 12)]);
+    expect(e.suggestion, (weightKg: null, reps: 12, seconds: null));
+    await repo.setUseWeight(1, true);
+    e = (await repo.loadDay(wed)).exercises.first;
+    expect(e.suggestion, wr(50, 12));
+  });
+
+  test('вес есть у всех встроенных, у своих по выбору', () async {
+    expect((await db.select(db.exercises).get()).every((e) => e.useWeight), isTrue);
+    final ids = [
+      for (final t in TrackingType.values)
+        await repo.createExercise(t.name, MuscleGroup.abs, Equipment.bodyweight, t),
+    ];
+    final own = {for (final e in await db.select(db.exercises).get()) e.id: e.useWeight};
+    expect([for (final id in ids) own[id]], [true, false, false]);
+  });
+
+  test('дополнительный вес: сравнение и запись', () {
+    const none = (weightKg: null, reps: 12, seconds: null);
+    const plank = (weightKg: 10.0, reps: null, seconds: 90);
+    expect(improvementOf(wr(10, 8), none, TrackingType.reps, ru), '+10 кг');
+    expect(improvementOf(none, wr(10, 8), TrackingType.reps, ru), isNull);
+    expect(isBetter(wr(0, 12), none, TrackingType.reps), isFalse);
+    expect(formatSet(none, TrackingType.reps, ru), '12 повт.');
+    expect(formatSet(wr(0, 12), TrackingType.weightReps, ru), '12 повт.');
+    expect(formatSetShort(wr(10, 8), TrackingType.reps, ru), '10×8');
+    expect(formatSet(plank, TrackingType.time, ru), '10 кг × 1:30');
   });
 
   test('удалённый подход восстанавливается на своё место', () async {

@@ -11,43 +11,35 @@ String formatNumber(double v, AppLocalizations l) {
 
 String formatSeconds(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
-String formatSet(SetValues v, TrackingType t, AppLocalizations l) => switch (t) {
-  TrackingType.weightReps => '${formatNumber(v.weightKg ?? 0, l)} ${l.unitKg} × ${v.reps ?? 0}',
-  TrackingType.reps => '${v.reps ?? 0} ${l.unitReps}',
-  TrackingType.time => formatSeconds(v.seconds ?? 0),
-};
+/// Нулевой вес не пишем: «12 повт.», а не «0 кг × 12».
+String formatSet(SetValues v, TrackingType t, AppLocalizations l) {
+  final weight = v.weightKg ?? 0;
+  final main = t == TrackingType.time ? formatSeconds(v.seconds ?? 0) : '${v.reps ?? 0}';
+  if (weight > 0) return '${formatNumber(weight, l)} ${l.unitKg} × $main';
+  return t == TrackingType.time ? main : '$main ${l.unitReps}';
+}
 
-String formatSetShort(SetValues v, TrackingType t, AppLocalizations l) => switch (t) {
-  TrackingType.weightReps => '${formatNumber(v.weightKg ?? 0, l)}×${v.reps ?? 0}',
-  TrackingType.reps => '${v.reps ?? 0}',
-  TrackingType.time => formatSeconds(v.seconds ?? 0),
-};
+String formatSetShort(SetValues v, TrackingType t, AppLocalizations l) {
+  final weight = v.weightKg ?? 0;
+  final main = t == TrackingType.time ? formatSeconds(v.seconds ?? 0) : '${v.reps ?? 0}';
+  return weight > 0 ? '${formatNumber(weight, l)}×$main' : main;
+}
+
+int _mainOf(SetValues v, TrackingType t) => (t == TrackingType.time ? v.seconds : v.reps) ?? 0;
+
+/// Лучше тот подход, где больше вес, а при равном весе больше повторов или времени.
+bool isBetter(SetValues now, SetValues before, TrackingType t) {
+  final dw = (now.weightKg ?? 0) - (before.weightKg ?? 0);
+  return dw > 0 || (dw == 0 && _mainOf(now, t) > _mainOf(before, t));
+}
 
 /// Чем [now] лучше [before]; null, если не лучше.
-/// Для веса: больше вес, либо тот же вес и больше повторов.
-bool isBetter(SetValues now, SetValues before, TrackingType t) => switch (t) {
-  TrackingType.weightReps =>
-    (now.weightKg ?? 0) > (before.weightKg ?? 0) ||
-        ((now.weightKg ?? 0) == (before.weightKg ?? 0) && (now.reps ?? 0) > (before.reps ?? 0)),
-  TrackingType.reps => (now.reps ?? 0) > (before.reps ?? 0),
-  TrackingType.time => (now.seconds ?? 0) > (before.seconds ?? 0),
-};
-
 String? improvementOf(SetValues now, SetValues before, TrackingType t, AppLocalizations l) {
-  switch (t) {
-    case TrackingType.weightReps:
-      final dw = (now.weightKg ?? 0) - (before.weightKg ?? 0);
-      final dr = (now.reps ?? 0) - (before.reps ?? 0);
-      if (dw > 0) return '+${formatNumber(dw, l)} ${l.unitKg}';
-      if (dw == 0 && dr > 0) return '+$dr ${l.unitReps}';
-      return null;
-    case TrackingType.reps:
-      final dr = (now.reps ?? 0) - (before.reps ?? 0);
-      return dr > 0 ? '+$dr ${l.unitReps}' : null;
-    case TrackingType.time:
-      final ds = (now.seconds ?? 0) - (before.seconds ?? 0);
-      return ds > 0 ? '+$ds ${l.unitSec}' : null;
-  }
+  if (!isBetter(now, before, t)) return null;
+  final dw = (now.weightKg ?? 0) - (before.weightKg ?? 0);
+  if (dw > 0) return '+${formatNumber(dw, l)} ${l.unitKg}';
+  final unit = t == TrackingType.time ? l.unitSec : l.unitReps;
+  return '+${_mainOf(now, t) - _mainOf(before, t)} $unit';
 }
 
 SetValues? bestSet(Iterable<SetValues> sets, TrackingType t) {
