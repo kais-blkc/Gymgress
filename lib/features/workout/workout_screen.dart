@@ -12,9 +12,11 @@ import '../../app/widgets.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../data/summary.dart';
+import '../../data/tips.dart';
 import '../../data/workout_repository.dart';
 import 'rest_sheet.dart';
 import 'set_sheets.dart';
+import 'tip_views.dart';
 
 class WorkoutScreen extends ConsumerStatefulWidget {
   const WorkoutScreen({super.key, required this.day});
@@ -147,11 +149,16 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     ref.watch(restSecondsProvider);
     final today = DateTime.now();
     final future = _date.isAfter(DateTime(today.year, today.month, today.day));
+    // Советы нужны только сегодня: для прошлых дней они уже ни к чему.
+    final history = widget.day == dayKey(today) && (ref.watch(tipsEnabledProvider).value ?? false)
+        ? ref.watch(historyProvider).value
+        : null;
     return ref.watch(dayProvider(widget.day)).when(
       loading: () => const Scaffold(body: SizedBox.shrink()),
       error: (e, _) => PageScaffold(title: context.l10n.workout, child: Text(context.l10n.dayLoadError('$e'))),
       data: (view) {
         final empty = view.exercises.isEmpty;
+        final tips = history == null ? const <int, Tip>{} : tipsBefore(view, history, _date, _weightStep);
         final rest = view.session == null && view.sourceWeekday == null;
         return PageScaffold(
           title: rest ? context.l10n.rest : (view.name ?? context.l10n.workout),
@@ -186,7 +193,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: 16),
                   children: [
-                    for (final e in view.exercises) _exercise(e, future),
+                    for (final e in view.exercises) _exercise(e, future, tips[e.exercise.id]),
                     if (!future) ...[
                       PillButton(label: context.l10n.addExercise, icon: Icons.add, accent: false, onPressed: _addExercises),
                       if (view.setCount == 0)
@@ -218,7 +225,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     );
   }
 
-  Widget _exercise(DayExercise e, bool future) {
+  Widget _exercise(DayExercise e, bool future, Tip? tip) {
     final c = context.colors;
     final t = e.exercise.tracking;
     final last = e.previous.isEmpty
@@ -262,6 +269,8 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
               ],
             ],
           ),
+          if (tip != null)
+            Padding(padding: const EdgeInsets.only(top: 6), child: TipLine(tip.text(t, context.l10n))),
           AnimatedSize(
             duration: motion(context),
             curve: Curves.easeOutCubic,

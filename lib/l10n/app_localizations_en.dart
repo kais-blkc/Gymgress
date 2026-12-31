@@ -565,6 +565,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'System';
 
   @override
+  String get tips => 'Tips';
+
+  @override
+  String get tipsOn => 'On';
+
+  @override
+  String get tipsOff => 'Off';
+
+  @override
+  String get tipsNote =>
+      'They tell you when to add weight and when to go lighter. For example: “Time to add weight: try 52.5 kg”';
+
+  @override
+  String get tipsNext => 'Next time';
+
+  @override
+  String get tipsHint => 'You can turn tips off in settings';
+
+  @override
+  String get tipsDisable => 'Turn tips off';
+
+  @override
+  String get tipsAbout =>
+      'This tip is worked out from your log, right on your phone. It is a hint, not a replacement for a coach. If something hurts, don\'t add weight.';
+
+  @override
+  String tipComeback(String from, String to) {
+    return 'You had a break. Start lighter: $to instead of $from';
+  }
+
+  @override
+  String get tipComebackEasy => 'You had a break. Start lighter than last time';
+
+  @override
+  String tipDrop(String from, String to) {
+    return 'Weaker than before twice in a row. Try $to instead of $from';
+  }
+
+  @override
+  String get tipDropEasy => 'Weaker than before twice in a row. Go lighter';
+
+  @override
+  String tipAddWeight(String to) {
+    return 'Time to add weight: try $to';
+  }
+
+  @override
+  String tipAddExtra(String to) {
+    return 'Time to add weight: try an extra $to';
+  }
+
+  @override
+  String tipMoreReps(int reps) {
+    return 'Goal reached 2 times in a row. Try $reps reps per set';
+  }
+
+  @override
+  String tipPlateau(String set) {
+    return 'No growth 3 times in a row. Try $set';
+  }
+
+  @override
+  String tipFillSets(int reps) {
+    return 'No growth 3 times in a row. Bring every set up to $reps reps';
+  }
+
+  @override
+  String get tipSetGoal =>
+      'Set a rep goal in your plan, for example 3 × 8–12. Then I can tell you when to add weight';
+
+  @override
   String get weightStep => 'Weight step, kg';
 
   @override

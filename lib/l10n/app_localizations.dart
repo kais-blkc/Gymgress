@@ -1048,6 +1048,114 @@ abstract class AppLocalizations {
   /// **'System'**
   String get languageSystem;
 
+  /// No description provided for @tips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get tips;
+
+  /// No description provided for @tipsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get tipsOn;
+
+  /// No description provided for @tipsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get tipsOff;
+
+  /// No description provided for @tipsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'They tell you when to add weight and when to go lighter. For example: “Time to add weight: try 52.5 kg”'**
+  String get tipsNote;
+
+  /// No description provided for @tipsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time'**
+  String get tipsNext;
+
+  /// No description provided for @tipsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn tips off in settings'**
+  String get tipsHint;
+
+  /// No description provided for @tipsDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn tips off'**
+  String get tipsDisable;
+
+  /// No description provided for @tipsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'This tip is worked out from your log, right on your phone. It is a hint, not a replacement for a coach. If something hurts, don\'t add weight.'**
+  String get tipsAbout;
+
+  /// No description provided for @tipComeback.
+  ///
+  /// In en, this message translates to:
+  /// **'You had a break. Start lighter: {to} instead of {from}'**
+  String tipComeback(String from, String to);
+
+  /// No description provided for @tipComebackEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'You had a break. Start lighter than last time'**
+  String get tipComebackEasy;
+
+  /// No description provided for @tipDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Weaker than before twice in a row. Try {to} instead of {from}'**
+  String tipDrop(String from, String to);
+
+  /// No description provided for @tipDropEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Weaker than before twice in a row. Go lighter'**
+  String get tipDropEasy;
+
+  /// No description provided for @tipAddWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to add weight: try {to}'**
+  String tipAddWeight(String to);
+
+  /// No description provided for @tipAddExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to add weight: try an extra {to}'**
+  String tipAddExtra(String to);
+
+  /// No description provided for @tipMoreReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached 2 times in a row. Try {reps} reps per set'**
+  String tipMoreReps(int reps);
+
+  /// No description provided for @tipPlateau.
+  ///
+  /// In en, this message translates to:
+  /// **'No growth 3 times in a row. Try {set}'**
+  String tipPlateau(String set);
+
+  /// No description provided for @tipFillSets.
+  ///
+  /// In en, this message translates to:
+  /// **'No growth 3 times in a row. Bring every set up to {reps} reps'**
+  String tipFillSets(int reps);
+
+  /// No description provided for @tipSetGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a rep goal in your plan, for example 3 × 8–12. Then I can tell you when to add weight'**
+  String get tipSetGoal;
+
   /// No description provided for @weightStep.
   ///
   /// In en, this message translates to:

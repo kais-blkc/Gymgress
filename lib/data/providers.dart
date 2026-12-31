@@ -86,6 +86,16 @@ final restSecondsProvider = StreamProvider<int>(
       .map((v) => int.tryParse(v ?? '') ?? 120),
 );
 
+const tipsSettingKey = 'tips';
+
+/// Показывать ли советы. По умолчанию да.
+final tipsEnabledProvider = StreamProvider<bool>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .watchSetting(tipsSettingKey)
+      .map((v) => v != '0'),
+);
+
 final isFreshProvider = StreamProvider<bool>(
   (ref) => ref.watch(repositoryProvider).watchIsFresh(),
 );

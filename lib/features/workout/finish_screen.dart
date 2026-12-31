@@ -7,7 +7,9 @@ import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../data/providers.dart';
 import '../../data/summary.dart';
+import '../../data/tips.dart';
 import '../../data/workout_repository.dart';
+import 'tip_views.dart';
 
 class FinishScreen extends ConsumerWidget {
   const FinishScreen({super.key, required this.day});
@@ -26,6 +28,8 @@ class FinishScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final weightStep = ref.watch(weightStepProvider).value ?? 2.5;
+    final history = (ref.watch(tipsEnabledProvider).value ?? false) ? ref.watch(historyProvider).value : null;
     return PageScaffold(
       title: context.l10n.workoutFinished,
       child: ref.watch(dayProvider(day)).when(
@@ -33,6 +37,9 @@ class FinishScreen extends ConsumerWidget {
         error: (e, _) => Text(context.l10n.summaryLoadError('$e')),
         data: (view) {
           final better = improvements(view, context.l10n);
+          final next = history == null
+              ? null
+              : tipsAfter(view, history, DateTime.parse(day), weightStep);
           final stats = [
             (context.l10n.time, _duration(view, context.l10n)),
             (context.l10n.statTonnage, '${formatNumber(tonnageKg(view), context.l10n)} ${context.l10n.unitKg}'),
@@ -74,6 +81,25 @@ class FinishScreen extends ConsumerWidget {
                           title: Text(b.exercise.title(context.l10n)),
                           trailing: Text(b.delta, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.good)),
                         ),
+                    ],
+                    if (next != null && (next.tips.isNotEmpty || next.askGoal)) ...[
+                      const SizedBox(height: 24),
+                      Text(context.l10n.tipsNext, style: TextStyle(fontSize: 14, color: c.mute)),
+                      for (final n in next.tips)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(n.exercise.title(context.l10n), style: const TextStyle(fontSize: 16)),
+                              TipLine(n.tip.text(n.exercise.tracking, context.l10n)),
+                            ],
+                          ),
+                        ),
+                      if (next.askGoal)
+                        Padding(padding: const EdgeInsets.only(top: 8), child: TipLine(context.l10n.tipSetGoal)),
+                      const SizedBox(height: 6),
+                      Text(context.l10n.tipsHint, style: TextStyle(fontSize: 13, color: c.mute)),
                     ],
                     const SizedBox(height: 24),
                     Text(context.l10n.allExercises, style: TextStyle(fontSize: 14, color: c.mute)),

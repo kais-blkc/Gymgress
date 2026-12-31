@@ -48,6 +48,13 @@ class SettingsScreen extends ConsumerWidget {
             current: ref.watch(restSecondsProvider).value ?? 120,
             onPick: (v) => save(restSettingKey, '$v'),
           ),
+          _Segments<bool>(
+            title: context.l10n.tips,
+            note: context.l10n.tipsNote,
+            options: [(true, context.l10n.tipsOn), (false, context.l10n.tipsOff)],
+            current: ref.watch(tipsEnabledProvider).value ?? true,
+            onPick: (v) => save(tipsSettingKey, v ? '1' : '0'),
+          ),
           Text(context.l10n.language, style: TextStyle(fontSize: 14, color: context.colors.mute)),
           const SizedBox(height: 10),
           Wrap(
@@ -85,9 +92,11 @@ class _Segments<T> extends StatelessWidget {
     required this.options,
     required this.current,
     required this.onPick,
+    this.note,
   });
 
   final String title;
+  final String? note;
   final List<(T, String)> options;
   final T current;
   final void Function(T) onPick;
@@ -103,6 +112,10 @@ class _Segments<T> extends StatelessWidget {
           Text(title, style: TextStyle(fontSize: 14, color: c.mute)),
           const SizedBox(height: 8),
           Segmented<T>(options: options, value: current, onChanged: onPick),
+          if (note != null) ...[
+            const SizedBox(height: 8),
+            Text(note!, style: TextStyle(fontSize: 13, height: 1.4, color: c.mute)),
+          ],
         ],
       ),
     );

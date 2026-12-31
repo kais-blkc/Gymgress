@@ -571,6 +571,78 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageSystem => 'Системный';
 
   @override
+  String get tips => 'Советы';
+
+  @override
+  String get tipsOn => 'Включены';
+
+  @override
+  String get tipsOff => 'Выключены';
+
+  @override
+  String get tipsNote =>
+      'Подскажут, когда добавить вес, а когда сделать полегче. Например: «Пора добавить вес: попробуй 52,5 кг»';
+
+  @override
+  String get tipsNext => 'В следующий раз';
+
+  @override
+  String get tipsHint => 'Советы можно выключить в настройках';
+
+  @override
+  String get tipsDisable => 'Выключить советы';
+
+  @override
+  String get tipsAbout =>
+      'Совет посчитан по твоим записям, прямо в телефоне. Это подсказка, а не замена тренера. Если что-то болит, вес не добавляй.';
+
+  @override
+  String tipComeback(String from, String to) {
+    return 'Был перерыв. Начни полегче: $to вместо $from';
+  }
+
+  @override
+  String get tipComebackEasy => 'Был перерыв. Начни полегче, чем в прошлый раз';
+
+  @override
+  String tipDrop(String from, String to) {
+    return 'Два раза подряд слабее, чем раньше. Попробуй $to вместо $from';
+  }
+
+  @override
+  String get tipDropEasy =>
+      'Два раза подряд слабее, чем раньше. Сделай полегче';
+
+  @override
+  String tipAddWeight(String to) {
+    return 'Пора добавить вес: попробуй $to';
+  }
+
+  @override
+  String tipAddExtra(String to) {
+    return 'Пора добавить вес: попробуй ещё $to к своему';
+  }
+
+  @override
+  String tipMoreReps(int reps) {
+    return 'Цель выполнена 2 раза подряд. Попробуй по $reps повт.';
+  }
+
+  @override
+  String tipPlateau(String set) {
+    return '3 раза без роста. Попробуй $set';
+  }
+
+  @override
+  String tipFillSets(int reps) {
+    return '3 раза без роста. Дотяни все подходы до $reps повт.';
+  }
+
+  @override
+  String get tipSetGoal =>
+      'Поставь в плане цель по повторам, например 3 × 8–12. Тогда подскажу, когда добавить вес';
+
+  @override
   String get weightStep => 'Шаг веса, кг';
 
   @override

@@ -322,6 +322,79 @@
   "themeSystem": "System",
   "language": "Language",
   "languageSystem": "System",
+  "tips": "Tips",
+  "tipsOn": "On",
+  "tipsOff": "Off",
+  "tipsNote": "They tell you when to add weight and when to go lighter. For example: “Time to add weight: try 52.5 kg”",
+  "tipsNext": "Next time",
+  "tipsHint": "You can turn tips off in settings",
+  "tipsDisable": "Turn tips off",
+  "tipsAbout": "This tip is worked out from your log, right on your phone. It is a hint, not a replacement for a coach. If something hurts, don't add weight.",
+  "tipComeback": "You had a break. Start lighter: {to} instead of {from}",
+  "@tipComeback": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tipComebackEasy": "You had a break. Start lighter than last time",
+  "tipDrop": "Weaker than before twice in a row. Try {to} instead of {from}",
+  "@tipDrop": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tipDropEasy": "Weaker than before twice in a row. Go lighter",
+  "tipAddWeight": "Time to add weight: try {to}",
+  "@tipAddWeight": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tipAddExtra": "Time to add weight: try an extra {to}",
+  "@tipAddExtra": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tipMoreReps": "Goal reached 2 times in a row. Try {reps} reps per set",
+  "@tipMoreReps": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "tipPlateau": "No growth 3 times in a row. Try {set}",
+  "@tipPlateau": {
+    "placeholders": {
+      "set": {
+        "type": "String"
+      }
+    }
+  },
+  "tipFillSets": "No growth 3 times in a row. Bring every set up to {reps} reps",
+  "@tipFillSets": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "tipSetGoal": "Set a rep goal in your plan, for example 3 × 8–12. Then I can tell you when to add weight",
   "weightStep": "Weight step, kg",
   "restBetweenSets": "Rest between sets",
   "attribution": "Exercise illustrations: Everkinetic and wger.de, CC BY-SA 4.0 and 3.0 (creativecommons.org/licenses/by-sa), modified. Some illustrations are AI-generated.",

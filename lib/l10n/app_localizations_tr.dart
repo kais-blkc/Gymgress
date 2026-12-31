@@ -560,6 +560,77 @@ class AppLocalizationsTr extends AppLocalizations {
   String get languageSystem => 'Sistem';
 
   @override
+  String get tips => 'İpuçları';
+
+  @override
+  String get tipsOn => 'Açık';
+
+  @override
+  String get tipsOff => 'Kapalı';
+
+  @override
+  String get tipsNote =>
+      'Ne zaman ağırlık ekleyeceğini, ne zaman hafifleteceğini söyler. Örneğin: “Ağırlık ekleme zamanı: 52,5 kg dene”';
+
+  @override
+  String get tipsNext => 'Bir dahaki sefere';
+
+  @override
+  String get tipsHint => 'İpuçlarını ayarlardan kapatabilirsin';
+
+  @override
+  String get tipsDisable => 'İpuçlarını kapat';
+
+  @override
+  String get tipsAbout =>
+      'Bu ipucu kayıtlarından, doğrudan telefonunda hesaplandı. Sadece bir öneri, antrenörün yerini tutmaz. Bir yerin ağrıyorsa ağırlık ekleme.';
+
+  @override
+  String tipComeback(String from, String to) {
+    return 'Ara verdin. Daha hafif başla: $from yerine $to';
+  }
+
+  @override
+  String get tipComebackEasy => 'Ara verdin. Geçen seferden daha hafif başla';
+
+  @override
+  String tipDrop(String from, String to) {
+    return 'Üst üste iki kez öncekinden zayıf. $from yerine $to dene';
+  }
+
+  @override
+  String get tipDropEasy => 'Üst üste iki kez öncekinden zayıf. Daha hafif yap';
+
+  @override
+  String tipAddWeight(String to) {
+    return 'Ağırlık ekleme zamanı: $to dene';
+  }
+
+  @override
+  String tipAddExtra(String to) {
+    return 'Ağırlık ekleme zamanı: $to ek ağırlık dene';
+  }
+
+  @override
+  String tipMoreReps(int reps) {
+    return 'Hedefe üst üste 2 kez ulaştın. Set başına $reps tekrar dene';
+  }
+
+  @override
+  String tipPlateau(String set) {
+    return '3 kezdir gelişme yok. $set dene';
+  }
+
+  @override
+  String tipFillSets(int reps) {
+    return '3 kezdir gelişme yok. Tüm setleri $reps tekrara çıkar';
+  }
+
+  @override
+  String get tipSetGoal =>
+      'Planda tekrar hedefi koy, örneğin 3 × 8–12. O zaman ne zaman ağırlık ekleyeceğini söyleyebilirim';
+
+  @override
   String get weightStep => 'Ağırlık adımı, kg';
 
   @override

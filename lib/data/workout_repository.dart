@@ -18,6 +18,7 @@ class DayExercise {
     required this.exercise,
     required this.sets,
     required this.previous,
+    this.target,
   });
 
   final Exercise exercise;
@@ -25,6 +26,9 @@ class DayExercise {
 
   /// Подходы из прошлой тренировки с этим упражнением.
   final List<SetValues> previous;
+
+  /// Цель из плана. null = упражнения в плане этого дня нет.
+  final ProgramExercise? target;
 
   /// Что подставить в следующий подход. null = подставлять нечего, первый раз.
   SetValues? get suggestion {
@@ -480,6 +484,7 @@ class WorkoutRepository {
               exercise: p.exercise,
               sets: const [],
               previous: await _previous(p.exercise.id, key),
+              target: p.entry,
             ),
         ],
       );
@@ -497,6 +502,11 @@ class WorkoutRepository {
                 OrderingTerm.asc(db.sessionExercises.id),
               ]))
             .get();
+    final source = session.sourceWeekday;
+    final plan = source == null || source == date.weekday
+        ? await _planFor(date)
+        : await _planDay(source);
+    final targets = {for (final p in plan.exercises) p.exercise.id: p.entry};
     final exercises = <DayExercise>[];
     for (final r in rows) {
       final se = r.readTable(db.sessionExercises);
@@ -506,6 +516,7 @@ class WorkoutRepository {
           exercise: exercise,
           sets: await _setsOf(se.id),
           previous: await _previous(exercise.id, key),
+          target: targets[exercise.id],
         ),
       );
     }
