@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_dumbbell_bg">#191721</color>
-    <color name="ic_kettlebell_bg">#15151F</color>
-    <color name="ic_shaker_bottle_bg">#151621</color>
-    <color name="ic_progress_chart_bg">#11121C</color>
-    <color name="ic_checklist_bg">#10121C</color>
-    <color name="ic_athlete_bg">#14141D</color>
+    <color name="ic_dumbbell_bg">#12131C</color>
+    <color name="ic_kettlebell_bg">#12131C</color>
+    <color name="ic_shaker_bottle_bg">#12131C</color>
+    <color name="ic_progress_chart_bg">#12131C</color>
+    <color name="ic_checklist_bg">#12131C</color>
+    <color name="ic_athlete_bg">#12131C</color>
 </resources>
